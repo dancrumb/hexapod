@@ -38,7 +38,10 @@ pico_sdk_init()
 add_executable(hexapod hexapod.c joints.c
     joints.h
     double-link-list.c
-    double-link-list.h)
+    double-link-list.h
+    fiber_queue.c
+    fiber_queue.h
+    )
 
 pico_set_program_name(hexapod "hexapod")
 pico_set_program_version(hexapod "0.1")

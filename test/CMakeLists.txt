@@ -43,12 +43,19 @@ function(add_host_test name test_source)
         "${SRC_DIR}"
     )
     target_link_libraries(${name} PRIVATE cmocka::cmocka m)
+    # Route malloc/free through cmocka so each test fails if it leaks memory.
+    # (Deprecated in cmocka 2.0 in favour of AddressSanitizer, which needs the
+    # libasan package installed.)
+    target_compile_definitions(${name} PRIVATE UNIT_TESTING ALLOCATION_TESTING)
 endfunction()
 
 add_host_test(test_joints test_joints.c joints.c)
 
 add_host_test(test_double_link_list test_double_link_list.c double-link-list.c)
 
+add_host_test(test_fiber_queue test_fiber_queue.c fiber_queue.c double-link-list.c)
+
 enable_testing()
 add_test(NAME joints COMMAND test_joints)
 add_test(NAME double_link_list COMMAND test_double_link_list)
+add_test(NAME fiber_queue COMMAND test_fiber_queue)
