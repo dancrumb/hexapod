@@ -1,0 +1,54 @@
+# Host (PC) unit tests, using cmocka. Separate from the top-level Pico build,
+# which cross-compiles with the ARM toolchain.
+#
+#   cmake -S test -B build-host
+#   cmake --build build-host
+#   ctest --test-dir build-host --output-on-failure
+
+cmake_minimum_required(VERSION 3.14)
+project(hexapod_host_tests C)
+
+set(CMAKE_C_STANDARD 11)          # gnu11, matching the Pico build
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Use an installed cmocka 2.x if there is one (e.g. dnf install libcmocka-devel),
+# otherwise download and build a pinned release.
+find_package(cmocka 2.0 CONFIG QUIET)
+if(cmocka_FOUND)
+    message(STATUS "Using installed cmocka ${cmocka_VERSION}")
+else()
+    message(STATUS "cmocka not installed; fetching cmocka 2.0.2")
+    include(FetchContent)
+    FetchContent_Declare(cmocka
+        URL      https://cmocka.org/files/2.0/cmocka-2.0.2.tar.xz
+        URL_HASH SHA256=39f92f366bdf3f1a02af4da75b4a5c52df6c9f7e736c7d65de13283f9f0ef416
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    )
+    set(WITH_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(UNIT_TESTING OFF CACHE BOOL "" FORCE)
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(cmocka)
+endif()
+
+set(SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/..")
+
+# add_host_test(<name> <test source> <sources under test...>)
+function(add_host_test name test_source)
+    add_executable(${name} "${CMAKE_CURRENT_LIST_DIR}/${test_source}")
+    foreach(src IN LISTS ARGN)
+        target_sources(${name} PRIVATE "${SRC_DIR}/${src}")
+    endforeach()
+    target_include_directories(${name} PRIVATE
+        "${CMAKE_CURRENT_LIST_DIR}/stubs"   # host stand-ins for pico/*.h
+        "${SRC_DIR}"
+    )
+    target_link_libraries(${name} PRIVATE cmocka::cmocka m)
+endfunction()
+
+add_host_test(test_joints test_joints.c joints.c)
+
+add_host_test(test_double_link_list test_double_link_list.c double-link-list.c)
+
+enable_testing()
+add_test(NAME joints COMMAND test_joints)
+add_test(NAME double_link_list COMMAND test_double_link_list)

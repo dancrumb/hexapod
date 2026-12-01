@@ -1,0 +1,10 @@
+# Unit tests are built and run on the host (PC), not the Pico.
+# Same checks as the project root, but analysed for the host target.
+InheritParentConfig: true
+ExtraArgs: ['--target=x86_64-redhat-linux']
+
+# cmocka's assert_ptr_* macros cast pointers through integers and declare two
+# variables in one statement; these checks would flag every pointer assertion.
+Checks: >
+  -performance-no-int-to-ptr,
+  -readability-isolate-declaration

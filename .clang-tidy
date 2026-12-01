@@ -1,0 +1,32 @@
+# clang-tidy configuration for the hexapod firmware and host tests.
+# Used by the C/C++ extension in VS Code and by the "Lint" task.
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  misc-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cert-err33-c,
+  -misc-include-cleaner,
+  -misc-use-internal-linkage,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-math-missing-parentheses,
+  -readability-uppercase-literal-suffix,
+  -readability-braces-around-statements,
+  -readability-avoid-unconditional-preprocessor-if
+
+# Only report problems in this project's own headers, not the Pico SDK or cmocka.
+HeaderFilterRegex: '^.*/hexapod/[^/]+\.h$'
+
+WarningsAsErrors: ""
+
+# Firmware is 32-bit ARM. Without this, the editor's clang-tidy runs as
+# 64-bit x86 with the ARM compiler's macros, so uint32_t becomes 8 bytes and
+# the Pico SDK's register-struct static_asserts fail. test/.clang-tidy
+# overrides this for the host-built unit tests.
+ExtraArgsBefore: ["--target=arm-none-eabi"]
