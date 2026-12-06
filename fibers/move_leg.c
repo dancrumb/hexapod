@@ -33,14 +33,10 @@ uint16_t mapAngleToPulseWidth(double angle)
     return (uint16_t)(MINUS90_uS + (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE) * (PLUS90_uS - MINUS90_uS));
 }
 
-LegState legs[6] = {
-    {0, 0, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {1, 1, 1}},
-    {0, 1, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {1, 1, 1}},
-    {0, 2, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {1, 1, 1}},
-    {0, 3, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {1, 1, 1}},
-    {0, 4, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {1, 1, 1}},
-    {0, 5, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {CENTER_POINT_uS, CENTER_POINT_uS, CENTER_POINT_uS}, {1, 1, 1}},
-};
+/**
+ * One state per leg. getLegFiber() sets each one up.
+ */
+static LegState legs[6];
 
 /**
  * Natural speed is 600°/s or 1666 us/°
@@ -60,25 +56,42 @@ LegState legs[6] = {
 
 const uint32_t PERIODS[] = {178571, 89286, 59524, 44643};
 
+void stepJoint(JointState *joint, const absolute_time_t now)
+{
+    hard_assert(joint != NULL);
+
+    if (joint->current == joint->target)
+    {
+        joint->lastStep = now;
+        return;
+    }
+
+    const uint32_t period = PERIODS[clamp8(1, 4, joint->speed) - 1];
+    if (absolute_time_diff_us(joint->lastStep, now) < period)
+    {
+        return;
+    }
+
+    if (joint->current < joint->target)
+    {
+        joint->current++;
+    }
+    else
+    {
+        joint->current--;
+    }
+    joint->lastStep = now;
+}
+
 Fiber *moveLeg(Fiber *fiber)
 {
     hard_assert(fiber->state != NULL);
-    LegState *state = fiber->state;
-    uint16_t time_since = get_absolute_time() - fiber->added_to_queue;
+    LegState *leg = fiber->state;
+    const absolute_time_t now = get_absolute_time();
 
-    // If this isn't true, then I don't understand what absolute_time_t is at all :)
-    hard_assert(time_since >= 0);
-
-    // Move towards target position, if not already there
-    if (state->target.ankle != state->current.ankle)
+    for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
-        uint32_t period = PERIODS[clamp8(1, 4, state->speed.ankle) - 1];
-    }
-    if (state->target.hip != state->current.hip)
-    {
-    }
-    if (state->target.knee != state->current.knee)
-    {
+        stepJoint(&leg->joints[joint], now);
     }
 
     return fiber;
@@ -87,25 +100,46 @@ Fiber *moveLeg(Fiber *fiber)
 Fiber *servicePwm(Fiber *fiber)
 {
     hard_assert(fiber->state != NULL);
-    LegState *legState = fiber->state;
-    uint64_t pwmTime = get_absolute_time() - legState->pwmClock;
-    JointPins pins = LEG_PINS[legState->legNumber];
+    LegState *leg = fiber->state;
+    const absolute_time_t now = get_absolute_time();
 
-    // We've reach the end of the cycle, so restart
-    if (pwmTime >= 20000)
+    // We've reached the end of the cycle, so restart
+    if (absolute_time_diff_us(leg->pwmClock, now) >= 20000)
     {
-        legState->pwmClock = get_absolute_time();
-        gpio_put(pins.ankle, true);
-        gpio_put(pins.hip, true);
-        gpio_put(pins.knee, true);
+        leg->pwmClock = now;
+        for (int joint = 0; joint < JOINT_COUNT; joint++)
+        {
+            gpio_put(leg->joints[joint].pin, true);
+        }
     }
     return fiber;
 }
 
-Fiber *getLegFiber(const int legNumber)
+Fiber *getLegFiber(const uint8_t legNumber)
 {
-    hard_assert(legNumber >= 0 && legNumber <= 5);
-    LegState leg = legs[legNumber];
-    leg.pwmClock = get_absolute_time();
-    return createFiber(moveLeg, &legs[legNumber]);
+    hard_assert(legNumber <= 5);
+
+    LegState *leg = &legs[legNumber];
+    const absolute_time_t now = get_absolute_time();
+    const JointPins pins = LEG_PINS[legNumber];
+    const uint8_t jointPins[JOINT_COUNT] = {
+        [HIP] = pins.hip,
+        [KNEE] = pins.knee,
+        [ANKLE] = pins.ankle,
+    };
+
+    leg->legNumber = legNumber;
+    leg->pwmClock = now;
+    for (int joint = 0; joint < JOINT_COUNT; joint++)
+    {
+        leg->joints[joint] = (JointState){
+            .pin = jointPins[joint],
+            .current = CENTER_POINT_uS,
+            .target = CENTER_POINT_uS,
+            .speed = 1,
+            .lastStep = now,
+        };
+    }
+
+    return createFiber(moveLeg, leg);
 }

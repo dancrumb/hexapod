@@ -7,12 +7,41 @@
 #include "fiber_queue.h"
 #include "pins.h"
 
-typedef struct Joints
+/**
+ * The joints on a leg, used to index LegState.joints
+ */
+typedef enum JointId
 {
-    uint16_t hip;
-    uint16_t knee;
-    uint16_t ankle;
-} Joints;
+    HIP,
+    KNEE,
+    ANKLE,
+    JOINT_COUNT
+} JointId;
+
+typedef struct JointState
+{
+    /**
+     * The GPIO pin driving this joint's servo
+     */
+    uint8_t pin;
+    /**
+     * The current position of the joint, as a pulse width in µs
+     */
+    uint16_t current;
+    /**
+     * The position the joint is moving to, as a pulse width in µs
+     */
+    uint16_t target;
+    /**
+     * How fast the joint moves towards its target, in °/s (1 to 4)
+     */
+    uint8_t speed;
+    /**
+     * When the joint last moved 1 µs towards its target, or last found
+     * itself already there
+     */
+    absolute_time_t lastStep;
+} JointState;
 
 typedef struct LegState
 {
@@ -25,18 +54,9 @@ typedef struct LegState
      */
     uint8_t legNumber;
     /**
-     * The current position of the leg's joints
+     * The leg's joints, indexed by JointId
      */
-    Joints current;
-    /**
-     * The target position of the leg's joints
-     */
-    Joints target;
-    /**
-     * The speed of change for the leg's joint positions
-     * in °/s
-     */
-    Joints speed;
+    JointState joints[JOINT_COUNT];
 } LegState;
 
 /**
@@ -45,6 +65,20 @@ typedef struct LegState
  */
 uint16_t mapAngleToPulseWidth(double angle);
 
-Fiber *getLegFiber(int legNumber);
+/**
+ * Moves a joint 1 µs towards its target if a full step period for its speed
+ * has passed since its last step. A joint already at its target doesn't
+ * move, but its step clock restarts, so the first step towards a new target
+ * comes one full period after the target is set.
+ *
+ * Speeds outside 1 to 4 are treated as the nearest of those.
+ */
+void stepJoint(JointState *joint, absolute_time_t now);
+
+/**
+ * Sets up leg legNumber (0 to 5) with every joint centred at speed 1, and
+ * returns a fiber that moves it.
+ */
+Fiber *getLegFiber(uint8_t legNumber);
 
 #endif

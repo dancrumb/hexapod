@@ -14,4 +14,10 @@ static inline absolute_time_t get_absolute_time(void)
     return 0;
 }
 
+// Microseconds from `from` to `to`; negative if `to` is earlier.
+static inline int64_t absolute_time_diff_us(absolute_time_t from, absolute_time_t to)
+{
+    return (int64_t)(to - from);
+}
+
 #endif
