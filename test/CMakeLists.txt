@@ -59,9 +59,12 @@ add_host_test(test_stack test_stack.c stack.c)
 
 add_host_test(test_queue test_queue.c queue.c)
 
+add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c double-link-list.c)
+
 enable_testing()
 add_test(NAME joints COMMAND test_joints)
 add_test(NAME double_link_list COMMAND test_double_link_list)
 add_test(NAME fiber_queue COMMAND test_fiber_queue)
 add_test(NAME stack COMMAND test_stack)
 add_test(NAME queue COMMAND test_queue)
+add_test(NAME move_leg COMMAND test_move_leg)
