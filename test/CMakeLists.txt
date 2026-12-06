@@ -55,7 +55,10 @@ add_host_test(test_double_link_list test_double_link_list.c double-link-list.c)
 
 add_host_test(test_fiber_queue test_fiber_queue.c fiber_queue.c double-link-list.c)
 
+add_host_test(test_queue test_queue.c queue.c)
+
 enable_testing()
 add_test(NAME joints COMMAND test_joints)
 add_test(NAME double_link_list COMMAND test_double_link_list)
 add_test(NAME fiber_queue COMMAND test_fiber_queue)
+add_test(NAME queue COMMAND test_queue)
