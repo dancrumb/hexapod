@@ -1,6 +1,7 @@
 #include "fiber_queue.h"
 #include <stdlib.h>
 #include "pico/stdlib.h"
+#include "pico/time.h"
 
 #include "double-link-list.h"
 
@@ -32,6 +33,7 @@ Fiber *createFiber(FiberHandler handler, void *initialState)
 
     fiber->handler = handler;
     fiber->state = initialState;
+    fiber->added_to_queue = get_absolute_time();
 
     return fiber;
 }
@@ -57,6 +59,7 @@ Fiber *addFiber(FiberQueue *queue, Fiber *fiber)
 
     Node *node = malloc(sizeof(Node));
     node->data = fiber;
+    fiber->added_to_queue = get_absolute_time();
 
     addNodeToTail(queue->list, node);
 

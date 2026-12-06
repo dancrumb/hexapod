@@ -9,9 +9,9 @@
 
 typedef struct Joints
 {
-    float hip;
-    float knee;
-    float ankle;
+    uint16_t hip;
+    uint16_t knee;
+    uint16_t ankle;
 } Joints;
 
 typedef struct LegState
@@ -34,6 +34,7 @@ typedef struct LegState
     Joints target;
     /**
      * The speed of change for the leg's joint positions
+     * in °/s
      */
     Joints speed;
 } LegState;

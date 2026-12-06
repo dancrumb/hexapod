@@ -23,7 +23,6 @@ int main()
 
     while (true)
     {
-        sleep_ms(1000);
         Fiber *fiber = getFiber(fiberQueue);
         if (fiber != NULL)
         {

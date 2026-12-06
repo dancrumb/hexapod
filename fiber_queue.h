@@ -1,6 +1,7 @@
 #ifndef FIBER_QUEUE_H
 #define FIBER_QUEUE_H
 
+#include "pico/time.h"
 #include "double-link-list.h"
 
 /**
@@ -33,6 +34,11 @@ typedef struct Fiber *(*FiberHandler)(struct Fiber *fiber);
 typedef struct Fiber
 {
     FiberHandler handler;
+    /**
+     * This helps repeating fibers know when they were last added to a queue
+     * which helps with periodic actions
+     */
+    absolute_time_t added_to_queue;
     void *state;
 
 } Fiber;
