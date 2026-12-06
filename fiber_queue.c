@@ -15,6 +15,11 @@ FiberQueue *createFiberQueue()
     return queue;
 }
 
+/**
+ * @brief Creates a new Fiber
+ *
+ * @returns A pointer to the new Fiber or NULL if the handler passed in was NULL
+ */
 Fiber *createFiber(FiberHandler handler, void *initialState)
 {
     if (handler == NULL)
@@ -31,6 +36,14 @@ Fiber *createFiber(FiberHandler handler, void *initialState)
     return fiber;
 }
 
+/**
+ * @brief Add a Fiber to the end of the queue
+ *
+ * @param queue The FiberQueue to add the Fiber to
+ * @param fiber The Fiber to add
+ *
+ * @returns A pointer to the added Fiber, or NULL if the queue or fiber is NULL
+ */
 Fiber *addFiber(FiberQueue *queue, Fiber *fiber)
 {
     if (queue == NULL)
@@ -50,6 +63,13 @@ Fiber *addFiber(FiberQueue *queue, Fiber *fiber)
     return fiber;
 }
 
+/**
+ * @brief Retrieves a Fiber from the queue
+ *
+ * @param queue The FiberQueue to retrieve from
+ *
+ * @returns a pointer to the next Fiber, or NULL if the queue is NULL or empty
+ */
 Fiber *getFiber(FiberQueue *queue)
 {
     if (queue == NULL)
