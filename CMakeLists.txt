@@ -35,12 +35,25 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(hexapod hexapod.c joints.c
+add_executable(hexapod hexapod.c 
+    pins.h
+    clamp.c
+    clamp.h
+    joints.c
     joints.h
+    stack.c
+    stack.h
+    queue.c
+    queue.h
     double-link-list.c
     double-link-list.h
     fiber_queue.c
     fiber_queue.h
+    fibers/move_leg.c
+    fibers/move_leg.h
+    fibers/console.h
+    fibers/console.c
+    
     )
 
 pico_set_program_name(hexapod "hexapod")
@@ -81,6 +94,8 @@ if(HEXAPOD_HOST_TESTS)
     )
 
     enable_testing()
+    # ctest -T (used by CMake Tools' Test Explorer) warns if this dashboard config is missing.
+    file(TOUCH ${CMAKE_BINARY_DIR}/DartConfiguration.tcl)
     # Include the sub-build's test list (once it exists), so tests added in
     # test/CMakeLists.txt show up here without being listed twice.
     set(_host_ctest_include ${CMAKE_BINARY_DIR}/host-tests-include.cmake)
