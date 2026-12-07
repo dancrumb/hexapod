@@ -94,16 +94,16 @@ static void test_increases_with_angle(void **state)
 
 /*
  * stepJoint() moves a joint 1 µs towards its target once a full period for
- * its speed has passed since lastStep. The periods, in µs, for speeds 1-4:
+ * its speed has passed since lastStep. The periods, in µs:
  */
-#define PERIOD_1 178571
-#define PERIOD_2 89286
-#define PERIOD_4 44643
+#define PERIOD_SLOW 8000
+#define PERIOD_NORMAL 4000
+#define PERIOD_FAST 2000
 
 /* An arbitrary time for the joint's last step. */
 #define T0 1000000
 
-static JointState joint(uint16_t current, uint16_t target, uint8_t speed)
+static JointState joint(uint16_t current, uint16_t target, JointSpeed speed)
 {
     return (JointState){.pin = 7, .current = current, .target = target, .speed = speed, .lastStep = T0};
 }
@@ -111,8 +111,8 @@ static JointState joint(uint16_t current, uint16_t target, uint8_t speed)
 static void test_step_waits_for_a_full_period(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1600, 1);
-    stepJoint(&j, T0 + PERIOD_1 - 1);
+    JointState j = joint(1500, 1600, SPEED_NORMAL);
+    stepJoint(&j, T0 + PERIOD_NORMAL - 1);
     assert_uint_equal(1500, j.current);
     assert_uint_equal(T0, j.lastStep);
 }
@@ -120,70 +120,91 @@ static void test_step_waits_for_a_full_period(void **state)
 static void test_step_moves_1us_up_towards_target(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1600, 1);
-    stepJoint(&j, T0 + PERIOD_1);
+    JointState j = joint(1500, 1600, SPEED_NORMAL);
+    stepJoint(&j, T0 + PERIOD_NORMAL);
     assert_uint_equal(1501, j.current);
-    assert_uint_equal(T0 + PERIOD_1, j.lastStep);
+    assert_uint_equal(T0 + PERIOD_NORMAL, j.lastStep);
 }
 
 static void test_step_moves_1us_down_towards_target(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1400, 1);
-    stepJoint(&j, T0 + PERIOD_1);
+    JointState j = joint(1500, 1400, SPEED_NORMAL);
+    stepJoint(&j, T0 + PERIOD_NORMAL);
     assert_uint_equal(1499, j.current);
-    assert_uint_equal(T0 + PERIOD_1, j.lastStep);
+    assert_uint_equal(T0 + PERIOD_NORMAL, j.lastStep);
 }
 
 /* However late the call, a joint moves at most 1 µs per call. */
 static void test_step_moves_only_1us_when_late(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1600, 1);
-    stepJoint(&j, T0 + 10 * PERIOD_1);
+    JointState j = joint(1500, 1600, SPEED_NORMAL);
+    stepJoint(&j, T0 + 10 * PERIOD_NORMAL);
     assert_uint_equal(1501, j.current);
 }
 
 static void test_step_period_depends_on_speed(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1600, 2);
-    stepJoint(&j, T0 + PERIOD_2 - 1);
+    JointState j = joint(1500, 1600, SPEED_SLOW);
+    stepJoint(&j, T0 + PERIOD_SLOW - 1);
     assert_uint_equal(1500, j.current);
-    stepJoint(&j, T0 + PERIOD_2);
+    stepJoint(&j, T0 + PERIOD_SLOW);
     assert_uint_equal(1501, j.current);
 
-    j = joint(1500, 1600, 4);
-    stepJoint(&j, T0 + PERIOD_4 - 1);
+    j = joint(1500, 1600, SPEED_FAST);
+    stepJoint(&j, T0 + PERIOD_FAST - 1);
     assert_uint_equal(1500, j.current);
-    stepJoint(&j, T0 + PERIOD_4);
+    stepJoint(&j, T0 + PERIOD_FAST);
     assert_uint_equal(1501, j.current);
 }
 
-/* Speed 0 steps as speed 1; speeds above 4 step as speed 4. */
-static void test_step_clamps_speed(void **state)
+/* Normal sweeps the full 180° (1000 µs) in 4 s. */
+static void test_normal_sweeps_180_degrees_in_4s(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1600, 0);
-    stepJoint(&j, T0 + PERIOD_1 - 1);
-    assert_uint_equal(1500, j.current);
-    stepJoint(&j, T0 + PERIOD_1);
-    assert_uint_equal(1501, j.current);
+    JointState j = joint(1000, 2000, SPEED_NORMAL);
+    absolute_time_t now = T0;
+    while (j.current != j.target)
+    {
+        now += PERIOD_NORMAL;
+        stepJoint(&j, now);
+    }
+    assert_uint_equal(T0 + 4000000, now);
+}
 
-    j = joint(1500, 1600, 200);
-    stepJoint(&j, T0 + PERIOD_4);
-    assert_uint_equal(1501, j.current);
+/* At full speed a joint jumps straight to its target, without waiting. */
+static void test_full_speed_jumps_to_target(void **state)
+{
+    (void)state;
+    JointState j = joint(1000, 2000, SPEED_FULL);
+    stepJoint(&j, T0);
+    assert_uint_equal(2000, j.current);
+    assert_uint_equal(T0, j.lastStep);
+
+    j = joint(2000, 1000, SPEED_FULL);
+    stepJoint(&j, T0 + 1);
+    assert_uint_equal(1000, j.current);
+    assert_uint_equal(T0 + 1, j.lastStep);
+}
+
+static void test_step_rejects_unknown_speed(void **state)
+{
+    (void)state;
+    JointState j = joint(1500, 1600, JOINT_SPEED_COUNT);
+    expect_assert_failure(stepJoint(&j, T0 + PERIOD_SLOW));
 }
 
 /* Repeated steps a period apart walk the joint to its target and stop there. */
 static void test_step_reaches_target_and_stops(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1503, 4);
+    JointState j = joint(1500, 1503, SPEED_FAST);
     absolute_time_t now = T0;
     for (int i = 0; i < 5; i++)
     {
-        now += PERIOD_4;
+        now += PERIOD_FAST;
         stepJoint(&j, now);
     }
     assert_uint_equal(1503, j.current);
@@ -193,27 +214,27 @@ static void test_step_reaches_target_and_stops(void **state)
 static void test_step_at_target_restarts_clock(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1500, 1);
-    stepJoint(&j, T0 + 5 * PERIOD_1);
+    JointState j = joint(1500, 1500, SPEED_NORMAL);
+    stepJoint(&j, T0 + 5 * PERIOD_NORMAL);
     assert_uint_equal(1500, j.current);
-    assert_uint_equal(T0 + 5 * PERIOD_1, j.lastStep);
+    assert_uint_equal(T0 + 5 * PERIOD_NORMAL, j.lastStep);
 
     /* A new target set now is first stepped towards one full period later. */
     j.target = 1600;
-    stepJoint(&j, T0 + 6 * PERIOD_1 - 1);
+    stepJoint(&j, T0 + 6 * PERIOD_NORMAL - 1);
     assert_uint_equal(1500, j.current);
-    stepJoint(&j, T0 + 6 * PERIOD_1);
+    stepJoint(&j, T0 + 6 * PERIOD_NORMAL);
     assert_uint_equal(1501, j.current);
 }
 
 static void test_step_leaves_pin_target_and_speed_alone(void **state)
 {
     (void)state;
-    JointState j = joint(1500, 1600, 3);
-    stepJoint(&j, T0 + PERIOD_1);
+    JointState j = joint(1500, 1600, SPEED_FAST);
+    stepJoint(&j, T0 + PERIOD_FAST);
     assert_uint_equal(7, j.pin);
     assert_uint_equal(1600, j.target);
-    assert_uint_equal(3, j.speed);
+    assert_uint_equal(SPEED_FAST, j.speed);
 }
 
 static void test_get_leg_fiber_sets_up_leg(void **state)
@@ -234,7 +255,7 @@ static void test_get_leg_fiber_sets_up_leg(void **state)
         {
             assert_uint_equal(1500, leg->joints[j].current);
             assert_uint_equal(1500, leg->joints[j].target);
-            assert_uint_equal(1, leg->joints[j].speed);
+            assert_uint_equal(SPEED_NORMAL, leg->joints[j].speed);
         }
 
         free(fiber);
@@ -410,7 +431,9 @@ int main(void)
         cmocka_unit_test(test_step_moves_1us_down_towards_target),
         cmocka_unit_test(test_step_moves_only_1us_when_late),
         cmocka_unit_test(test_step_period_depends_on_speed),
-        cmocka_unit_test(test_step_clamps_speed),
+        cmocka_unit_test(test_normal_sweeps_180_degrees_in_4s),
+        cmocka_unit_test(test_full_speed_jumps_to_target),
+        cmocka_unit_test(test_step_rejects_unknown_speed),
         cmocka_unit_test(test_step_reaches_target_and_stops),
         cmocka_unit_test(test_step_at_target_restarts_clock),
         cmocka_unit_test(test_step_leaves_pin_target_and_speed_alone),

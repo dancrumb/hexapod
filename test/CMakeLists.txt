@@ -60,7 +60,7 @@ add_host_test(test_stack test_stack.c stack.c)
 
 add_host_test(test_queue test_queue.c queue.c)
 
-add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c double-link-list.c clamp.c)
+add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c double-link-list.c)
 
 add_host_test(test_clamp test_clamp.c clamp.c)
 

@@ -6,7 +6,6 @@
 #include "hardware/gpio.h"
 
 #include "move_leg.h"
-#include "clamp.h"
 #include "fiber_queue.h"
 
 /**
@@ -39,26 +38,27 @@ uint16_t mapAngleToPulseWidth(double angle)
 static LegState legs[6];
 
 /**
- * Natural speed is 600°/s or 1666 us/°
- * PW resolution is 5.6 us/°
+ * A joint steps 1 µs at a time, and the full 180° range is 1000 µs, so a
+ * sweep taking T seconds steps once every T * 1000 µs.
  *
- * So, a move of +1°/s would mean increasing PW width by 5.6us every 1,000,000 us
- *                                                    or 1  us every   178,571 us
- * This gives us
+ * | speed  | 180° in | step period (µs) |
+ * +--------+---------+------------------+
+ * | SLOW   | 8 s     | 8,000            |
+ * | NORMAL | 4 s     | 4,000            |
+ * | FAST   | 2 s     | 2,000            |
  *
- * | °/s | ± period |
- * +-----+----------+
- * | 1   | 178,571  |
- * | 2   |  89,286  |
- * | 3   |  59,524  |
- * | 4   |  44,643  |
+ * SPEED_FULL doesn't step: the servo itself moves at about 600°/s.
  */
-
-const uint32_t PERIODS[] = {178571, 89286, 59524, 44643};
+static const uint32_t STEP_PERIODS_uS[] = {
+    [SPEED_SLOW] = 8000,
+    [SPEED_NORMAL] = 4000,
+    [SPEED_FAST] = 2000,
+};
 
 void stepJoint(JointState *joint, const absolute_time_t now)
 {
     hard_assert(joint != NULL);
+    hard_assert(joint->speed < JOINT_SPEED_COUNT);
 
     if (joint->current == joint->target)
     {
@@ -66,7 +66,14 @@ void stepJoint(JointState *joint, const absolute_time_t now)
         return;
     }
 
-    const uint32_t period = PERIODS[clamp8(1, 4, joint->speed) - 1];
+    if (joint->speed == SPEED_FULL)
+    {
+        joint->current = joint->target;
+        joint->lastStep = now;
+        return;
+    }
+
+    const uint32_t period = STEP_PERIODS_uS[joint->speed];
     if (absolute_time_diff_us(joint->lastStep, now) < period)
     {
         return;
@@ -155,7 +162,7 @@ Fiber *getLegFiber(const uint8_t legNumber)
             .pin = jointPins[joint],
             .current = CENTER_POINT_uS,
             .target = CENTER_POINT_uS,
-            .speed = 1,
+            .speed = SPEED_NORMAL,
             .lastStep = now,
         };
         gpio_init(jointPins[joint]);
