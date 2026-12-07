@@ -83,6 +83,11 @@ void stepJoint(JointState *joint, const absolute_time_t now)
     joint->lastStep = now;
 }
 
+/**
+ * SG90 servos expect one pulse every 20 ms
+ */
+const int64_t PWM_CYCLE_uS = 20000;
+
 Fiber *moveLeg(Fiber *fiber)
 {
     hard_assert(fiber->state != NULL);
@@ -94,7 +99,9 @@ Fiber *moveLeg(Fiber *fiber)
         stepJoint(&leg->joints[joint], now);
     }
 
-    return fiber;
+    // The same fiber drives the servo pulses, so they start and end as close
+    // to on time as this fiber gets to run.
+    return servicePwm(fiber);
 }
 
 Fiber *servicePwm(Fiber *fiber)
@@ -102,16 +109,28 @@ Fiber *servicePwm(Fiber *fiber)
     hard_assert(fiber->state != NULL);
     LegState *leg = fiber->state;
     const absolute_time_t now = get_absolute_time();
+    int64_t elapsed = absolute_time_diff_us(leg->pwmClock, now);
 
     // We've reached the end of the cycle, so restart
-    if (absolute_time_diff_us(leg->pwmClock, now) >= 20000)
+    if (elapsed >= PWM_CYCLE_uS)
     {
         leg->pwmClock = now;
+        elapsed = 0;
         for (int joint = 0; joint < JOINT_COUNT; joint++)
         {
             gpio_put(leg->joints[joint].pin, true);
         }
     }
+
+    // End each joint's pulse once it has lasted the joint's pulse width
+    for (int joint = 0; joint < JOINT_COUNT; joint++)
+    {
+        if (elapsed >= leg->joints[joint].current)
+        {
+            gpio_put(leg->joints[joint].pin, false);
+        }
+    }
+
     return fiber;
 }
 
@@ -139,6 +158,8 @@ Fiber *getLegFiber(const uint8_t legNumber)
             .speed = 1,
             .lastStep = now,
         };
+        gpio_init(jointPins[joint]);
+        gpio_set_dir(jointPins[joint], GPIO_OUT);
     }
 
     return createFiber(moveLeg, leg);

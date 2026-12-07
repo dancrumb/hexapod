@@ -34,7 +34,8 @@ set(SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/..")
 
 # add_host_test(<name> <test source> <sources under test...>)
 function(add_host_test name test_source)
-    add_executable(${name} "${CMAKE_CURRENT_LIST_DIR}/${test_source}")
+    add_executable(${name} "${CMAKE_CURRENT_LIST_DIR}/${test_source}"
+        "${CMAKE_CURRENT_LIST_DIR}/stubs/pico_host.c")   # clock and GPIO state for the stubs
     foreach(src IN LISTS ARGN)
         target_sources(${name} PRIVATE "${SRC_DIR}/${src}")
     endforeach()

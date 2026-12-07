@@ -76,8 +76,22 @@ uint16_t mapAngleToPulseWidth(double angle);
 void stepJoint(JointState *joint, absolute_time_t now);
 
 /**
- * Sets up leg legNumber (0 to 5) with every joint centred at speed 1, and
- * returns a fiber that moves it.
+ * Fiber handler for a leg: steps each joint towards its target, then calls
+ * servicePwm() to drive the servo pulses.
+ */
+Fiber *moveLeg(Fiber *fiber);
+
+/**
+ * Fiber handler that drives a leg's servo pulses in software. Every 20 ms,
+ * all of the leg's pins go high, and each pin goes low again once the
+ * joint's current pulse width (in µs) has passed. A pulse can run long by
+ * up to the time between two runs of this handler.
+ */
+Fiber *servicePwm(Fiber *fiber);
+
+/**
+ * Sets up leg legNumber (0 to 5) with every joint centred at speed 1 and
+ * its pin set as an output, and returns a fiber that moves it.
  */
 Fiber *getLegFiber(uint8_t legNumber);
 

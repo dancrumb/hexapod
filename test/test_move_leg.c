@@ -5,6 +5,7 @@
 #include <cmocka.h>
 
 #include "pico/stdlib.h"
+#include "hardware/gpio.h"
 #include "fibers/move_leg.h"
 
 /*
@@ -257,6 +258,142 @@ static void test_get_leg_fiber_rejects_bad_leg_numbers(void **state)
     expect_assert_failure(getLegFiber(6));
 }
 
+/*
+ * PWM. Each test sets up leg 0 at time PWM_T0, with its joints at three
+ * different pulse widths, then moves the host clock to check the pins.
+ */
+#define PWM_T0 5000000
+#define CYCLE 20000
+#define HIP_PW 1000
+#define KNEE_PW 1500
+#define ANKLE_PW 2000
+
+static Fiber *pwm_fiber;
+
+static int set_up_pwm_leg(void **state)
+{
+    (void)state;
+    host_time_us = PWM_T0;
+    pwm_fiber = getLegFiber(0);
+    LegState *leg = pwm_fiber->state;
+    leg->joints[HIP].current = leg->joints[HIP].target = HIP_PW;
+    leg->joints[KNEE].current = leg->joints[KNEE].target = KNEE_PW;
+    leg->joints[ANKLE].current = leg->joints[ANKLE].target = ANKLE_PW;
+    return 0;
+}
+
+static int tear_down_pwm_leg(void **state)
+{
+    (void)state;
+    free(pwm_fiber);
+    pwm_fiber = NULL;
+    host_time_us = 0;
+    return 0;
+}
+
+/* Runs servicePwm at the given time and returns a bitmask of high pins: 1 hip, 2 knee, 4 ankle. */
+static int pwm_at(absolute_time_t time)
+{
+    host_time_us = time;
+    assert_ptr_equal(pwm_fiber, servicePwm(pwm_fiber));
+    return (host_gpio[LEG_PINS[0].hip].level ? 1 : 0) | (host_gpio[LEG_PINS[0].knee].level ? 2 : 0) |
+           (host_gpio[LEG_PINS[0].ankle].level ? 4 : 0);
+}
+
+static void test_get_leg_fiber_makes_pins_low_outputs(void **state)
+{
+    (void)state;
+    const uint8_t pins[] = {LEG_PINS[0].hip, LEG_PINS[0].knee, LEG_PINS[0].ankle};
+    for (int i = 0; i < 3; i++)
+    {
+        assert_true(host_gpio[pins[i]].initialised);
+        assert_true(host_gpio[pins[i]].output);
+        assert_false(host_gpio[pins[i]].level);
+    }
+}
+
+static void test_pwm_no_pulse_before_first_cycle(void **state)
+{
+    (void)state;
+    assert_int_equal(0, pwm_at(PWM_T0));
+    assert_int_equal(0, pwm_at(PWM_T0 + CYCLE - 1));
+}
+
+static void test_pwm_cycle_start_raises_every_pin(void **state)
+{
+    (void)state;
+    assert_int_equal(1 | 2 | 4, pwm_at(PWM_T0 + CYCLE));
+    assert_uint_equal(PWM_T0 + CYCLE, ((LegState *)pwm_fiber->state)->pwmClock);
+}
+
+/* Each pin stays high for exactly its joint's pulse width. */
+static void test_pwm_each_pulse_lasts_its_width(void **state)
+{
+    (void)state;
+    const absolute_time_t start = PWM_T0 + CYCLE;
+    assert_int_equal(1 | 2 | 4, pwm_at(start));
+    assert_int_equal(1 | 2 | 4, pwm_at(start + HIP_PW - 1));
+    assert_int_equal(2 | 4, pwm_at(start + HIP_PW));
+    assert_int_equal(2 | 4, pwm_at(start + KNEE_PW - 1));
+    assert_int_equal(4, pwm_at(start + KNEE_PW));
+    assert_int_equal(4, pwm_at(start + ANKLE_PW - 1));
+    assert_int_equal(0, pwm_at(start + ANKLE_PW));
+    assert_int_equal(0, pwm_at(start + CYCLE - 1));
+}
+
+static void test_pwm_next_cycle_raises_pins_again(void **state)
+{
+    (void)state;
+    const absolute_time_t start = PWM_T0 + CYCLE;
+    pwm_at(start);
+    assert_int_equal(0, pwm_at(start + ANKLE_PW));
+    assert_int_equal(1 | 2 | 4, pwm_at(start + CYCLE));
+    assert_int_equal(2 | 4, pwm_at(start + CYCLE + HIP_PW));
+}
+
+/* A pulse that ends between two runs ends at the next run, so it runs long. */
+static void test_pwm_late_run_ends_pulse_late(void **state)
+{
+    (void)state;
+    const absolute_time_t start = PWM_T0 + CYCLE;
+    pwm_at(start);
+    assert_int_equal(0, pwm_at(start + ANKLE_PW + 300));
+}
+
+/* If a run is late for the next cycle, the new cycle starts at that run. */
+static void test_pwm_late_cycle_restarts_from_now(void **state)
+{
+    (void)state;
+    const absolute_time_t late = PWM_T0 + CYCLE + 7000;
+    assert_int_equal(1 | 2 | 4, pwm_at(late));
+    assert_uint_equal(late, ((LegState *)pwm_fiber->state)->pwmClock);
+    assert_int_equal(2 | 4, pwm_at(late + HIP_PW));
+}
+
+/* A joint that moves changes the width of the next pulses. */
+static void test_pwm_follows_joint_position(void **state)
+{
+    (void)state;
+    const absolute_time_t start = PWM_T0 + CYCLE;
+    ((LegState *)pwm_fiber->state)->joints[HIP].current = 1200;
+    pwm_at(start);
+    assert_true(pwm_at(start + 1199) & 1);
+    assert_false(pwm_at(start + 1200) & 1);
+}
+
+/* The leg fiber's handler, moveLeg, drives the pulses too. */
+static void test_move_leg_drives_pwm(void **state)
+{
+    (void)state;
+    host_time_us = PWM_T0 + CYCLE;
+    assert_ptr_equal(pwm_fiber, pwm_fiber->handler(pwm_fiber));
+    assert_true(host_gpio[LEG_PINS[0].hip].level);
+    assert_true(host_gpio[LEG_PINS[0].knee].level);
+    assert_true(host_gpio[LEG_PINS[0].ankle].level);
+}
+
+#define pwm_test(f) cmocka_unit_test_setup_teardown(f, set_up_pwm_leg, tear_down_pwm_leg)
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
@@ -280,6 +417,15 @@ int main(void)
         cmocka_unit_test(test_get_leg_fiber_sets_up_leg),
         cmocka_unit_test(test_get_leg_fiber_gives_each_leg_its_own_state),
         cmocka_unit_test(test_get_leg_fiber_rejects_bad_leg_numbers),
+        pwm_test(test_get_leg_fiber_makes_pins_low_outputs),
+        pwm_test(test_pwm_no_pulse_before_first_cycle),
+        pwm_test(test_pwm_cycle_start_raises_every_pin),
+        pwm_test(test_pwm_each_pulse_lasts_its_width),
+        pwm_test(test_pwm_next_cycle_raises_pins_again),
+        pwm_test(test_pwm_late_run_ends_pulse_late),
+        pwm_test(test_pwm_late_cycle_restarts_from_now),
+        pwm_test(test_pwm_follows_joint_position),
+        pwm_test(test_move_leg_drives_pwm),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);

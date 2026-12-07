@@ -5,11 +5,36 @@
 
 #include <stdbool.h>
 
-// Writes to a pin are discarded on the host.
+#define GPIO_IN false
+#define GPIO_OUT true
+
+#define HOST_GPIO_COUNT 48
+
+// What the code under test has done to each pin, for tests to check
+// (defined in stubs/pico_host.c).
+typedef struct HostGpio
+{
+    bool initialised;
+    bool output;
+    bool level;
+} HostGpio;
+
+extern HostGpio host_gpio[HOST_GPIO_COUNT];
+
+// As on the Pico, gpio_init() leaves the pin an input, driven low.
+static inline void gpio_init(unsigned int gpio)
+{
+    host_gpio[gpio] = (HostGpio){.initialised = true, .output = false, .level = false};
+}
+
+static inline void gpio_set_dir(unsigned int gpio, bool out)
+{
+    host_gpio[gpio].output = out;
+}
+
 static inline void gpio_put(unsigned int gpio, bool value)
 {
-    (void)gpio;
-    (void)value;
+    host_gpio[gpio].level = value;
 }
 
 #endif

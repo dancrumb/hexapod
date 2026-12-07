@@ -8,10 +8,13 @@
 // Microseconds since boot, as in the SDK's (non-opaque) absolute_time_t.
 typedef uint64_t absolute_time_t;
 
-// The clock is frozen at 0 on the host.
+// The host clock only moves when a test sets it (defined in stubs/pico_host.c).
+// It starts at 0.
+extern absolute_time_t host_time_us;
+
 static inline absolute_time_t get_absolute_time(void)
 {
-    return 0;
+    return host_time_us;
 }
 
 // Microseconds from `from` to `to`; negative if `to` is earlier.
