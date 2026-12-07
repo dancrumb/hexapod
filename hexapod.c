@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include "pico/stdlib.h"
 #include "hardware/uart.h"
-#include "hardware/clocks.h"
 #include "fiber_queue.h"
 #include "fibers/move_leg.h"
 #include "fibers/console.h"
@@ -12,8 +11,6 @@
 int main()
 {
     // stdio_init_all();
-
-    set_sys_clock_khz(300000, true);
 
     // Move UART
     gpio_set_function(16, GPIO_FUNC_UART);
