@@ -1,0 +1,6 @@
+[wokwi]
+version = 1
+firmware = 'build/hexapod.uf2'
+elf = 'build/hexapod.elf'
+gdbServerPort=3333
+
