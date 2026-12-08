@@ -83,3 +83,33 @@ QueueNode *dequeue(Queue *queue)
 
     return head;
 }
+
+/**
+ * @brief Puts a node back at the head of the queue, where dequeue() took it from
+ *
+ * The next dequeue() returns this node. Use it to undo a dequeue() when the
+ * node can't be dealt with yet, without moving it behind the rest of the queue.
+ *
+ * Overwrites node->next; never touches node->data.
+ *
+ * @param queue The Queue to put the node back on
+ * @param node The node to put back
+ *
+ * @returns The node, or NULL if the queue or node is NULL
+ */
+QueueNode *requeue(Queue *queue, QueueNode *node)
+{
+    if (queue == NULL || node == NULL)
+    {
+        return NULL;
+    }
+
+    node->next = queue->head;
+    queue->head = node;
+    if (queue->tail == NULL)
+    {
+        queue->tail = node;
+    }
+
+    return node;
+}

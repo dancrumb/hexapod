@@ -18,7 +18,8 @@ typedef struct QueueNode
  * A Queue is a first-in, first-out list of QueueNodes.
  *
  * Nodes are added at the tail and removed from the head, both in constant
- * time. An empty Queue has head and tail both NULL.
+ * time. A dequeued node can also be put back at the head with requeue(). An
+ * empty Queue has head and tail both NULL.
  */
 typedef struct
 {
@@ -29,5 +30,6 @@ typedef struct
 Queue *createQueue(void);
 QueueNode *enqueue(Queue *queue, QueueNode *node);
 QueueNode *dequeue(Queue *queue);
+QueueNode *requeue(Queue *queue, QueueNode *node);
 
 #endif

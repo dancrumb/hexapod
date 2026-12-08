@@ -14,6 +14,8 @@
  *  - enqueue() returns the node it was given; dequeue() returns the node that
  *    was at the head, or NULL if the queue is empty.
  *  - dequeue() sets the removed node's next link to NULL.
+ *  - requeue() puts a node at the head, so the next dequeue() returns it. It
+ *    sets the node's next link to the old head and never touches node->data.
  *  - Passing a NULL queue or node does nothing and returns NULL.
  */
 
@@ -295,7 +297,7 @@ static void test_queue_is_usable_after_being_emptied(void **state)
 }
 
 /* The round-robin pattern the fiber scheduler uses: take one, put it back. */
-static void test_dequeued_node_can_be_requeued(void **state)
+static void test_dequeued_node_can_be_enqueued_again(void **state)
 {
     Queue *queue = *state;
     QueueNode a = {0};
@@ -328,7 +330,7 @@ static void test_rotating_a_full_cycle_restores_order(void **state)
     ASSERT_QUEUE(queue, &a, &b, &c);
 }
 
-static void test_requeueing_the_only_node(void **state)
+static void test_enqueueing_the_only_node_again(void **state)
 {
     Queue *queue = *state;
     QueueNode a = {0};
@@ -398,6 +400,94 @@ static void test_many_nodes_come_back_in_order(void **state)
     ASSERT_QUEUE_EMPTY(queue);
 }
 
+/* ---- requeue --------------------------------------------------------- */
+
+static void test_requeue_onto_empty_queue(void **state)
+{
+    Queue *queue = *state;
+    QueueNode a = {0};
+
+    assert_ptr_equal(&a, requeue(queue, &a));
+
+    ASSERT_QUEUE(queue, &a);
+}
+
+static void test_requeue_puts_node_at_the_head(void **state)
+{
+    Queue *queue = *state;
+    QueueNode a = {0};
+    QueueNode b = {0};
+    QueueNode c = {0};
+    enqueue(queue, &b);
+    enqueue(queue, &c);
+
+    requeue(queue, &a);
+
+    ASSERT_QUEUE(queue, &a, &b, &c);
+}
+
+static void test_requeue_undoes_dequeue(void **state)
+{
+    Queue *queue = *state;
+    QueueNode a = {0};
+    QueueNode b = {0};
+    QueueNode c = {0};
+    enqueue(queue, &a);
+    enqueue(queue, &b);
+    enqueue(queue, &c);
+
+    requeue(queue, dequeue(queue));
+
+    ASSERT_QUEUE(queue, &a, &b, &c);
+    assert_ptr_equal(&a, dequeue(queue));
+}
+
+static void test_requeue_undoes_dequeue_of_the_only_node(void **state)
+{
+    Queue *queue = *state;
+    QueueNode a = {0};
+    enqueue(queue, &a);
+
+    requeue(queue, dequeue(queue));
+
+    ASSERT_QUEUE(queue, &a);
+}
+
+static void test_requeue_overwrites_stale_next_link(void **state)
+{
+    Queue *queue = *state;
+    QueueNode stale = {0};
+    QueueNode a = {.next = &stale};
+
+    requeue(queue, &a);
+
+    ASSERT_QUEUE(queue, &a);
+}
+
+static void test_requeue_leaves_node_data_untouched(void **state)
+{
+    Queue *queue = *state;
+    int value = 7;
+    QueueNode a = {.data = &value};
+
+    requeue(queue, &a);
+
+    assert_ptr_equal(&value, a.data);
+    assert_int_equal(7, value);
+}
+
+static void test_enqueue_after_requeue_onto_empty_queue_goes_to_the_tail(void **state)
+{
+    Queue *queue = *state;
+    QueueNode a = {0};
+    QueueNode b = {0};
+
+    requeue(queue, &a);
+    enqueue(queue, &b);
+
+    ASSERT_QUEUE(queue, &a, &b);
+}
+
 /* ---- NULL arguments -------------------------------------------------- */
 
 static void test_enqueue_null_node_returns_null_and_leaves_queue_unchanged(void **state)
@@ -440,6 +530,30 @@ static void test_dequeue_with_null_queue_returns_null(void **state)
     assert_null(dequeue(NULL));
 }
 
+static void test_requeue_null_node_returns_null_and_leaves_queue_unchanged(void **state)
+{
+    Queue *queue = *state;
+    QueueNode a = {0};
+    enqueue(queue, &a);
+
+    assert_null(requeue(queue, NULL));
+
+    ASSERT_QUEUE(queue, &a);
+}
+
+static void test_requeue_with_null_queue_returns_null_and_leaves_node_untouched(void **state)
+{
+    (void)state;
+    QueueNode stale = {0};
+    int value = 7;
+    QueueNode a = {.next = &stale, .data = &value};
+
+    assert_null(requeue(NULL, &a));
+
+    assert_ptr_equal(&stale, a.next);
+    assert_ptr_equal(&value, a.data);
+}
+
 #define QUEUE_TEST(f) cmocka_unit_test_setup_teardown(f, create_queue, free_queue)
 
 int main(void)
@@ -465,17 +579,27 @@ int main(void)
 
         QUEUE_TEST(test_interleaved_enqueue_and_dequeue),
         QUEUE_TEST(test_queue_is_usable_after_being_emptied),
-        QUEUE_TEST(test_dequeued_node_can_be_requeued),
+        QUEUE_TEST(test_dequeued_node_can_be_enqueued_again),
         QUEUE_TEST(test_rotating_a_full_cycle_restores_order),
-        QUEUE_TEST(test_requeueing_the_only_node),
+        QUEUE_TEST(test_enqueueing_the_only_node_again),
         QUEUE_TEST(test_node_can_move_between_queues),
         QUEUE_TEST(test_draining_into_a_second_queue_preserves_order),
         QUEUE_TEST(test_many_nodes_come_back_in_order),
+
+        QUEUE_TEST(test_requeue_onto_empty_queue),
+        QUEUE_TEST(test_requeue_puts_node_at_the_head),
+        QUEUE_TEST(test_requeue_undoes_dequeue),
+        QUEUE_TEST(test_requeue_undoes_dequeue_of_the_only_node),
+        QUEUE_TEST(test_requeue_overwrites_stale_next_link),
+        QUEUE_TEST(test_requeue_leaves_node_data_untouched),
+        QUEUE_TEST(test_enqueue_after_requeue_onto_empty_queue_goes_to_the_tail),
 
         QUEUE_TEST(test_enqueue_null_node_returns_null_and_leaves_queue_unchanged),
         QUEUE_TEST(test_enqueue_null_node_onto_empty_queue),
         QUEUE_TEST(test_enqueue_with_null_queue_returns_null_and_leaves_node_untouched),
         QUEUE_TEST(test_dequeue_with_null_queue_returns_null),
+        QUEUE_TEST(test_requeue_null_node_returns_null_and_leaves_queue_unchanged),
+        QUEUE_TEST(test_requeue_with_null_queue_returns_null_and_leaves_node_untouched),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);
