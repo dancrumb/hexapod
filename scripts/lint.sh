@@ -48,7 +48,7 @@ EOF
 }
 
 status=0
-declare -A done=()
+declare -A complete=()
 
 for build in build build-host; do
     db="$build/compile_commands.json"
@@ -59,8 +59,8 @@ for build in build build-host; do
 
     files=()
     while read -r f; do
-        [[ -n "${done[$f]:-}" ]] && continue
-        done[$f]=1
+        [[ -n "${complete[$f]:-}" ]] && continue
+        complete[$f]=1
         files+=("$f")
     done < <(project_files "$db" | sort -u)
     [[ ${#files[@]} -eq 0 ]] && continue
