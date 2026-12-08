@@ -11,9 +11,34 @@
  *
  * When a Fiber is returned, it is returned to the end of the Queue
  */
+/**
+ * How many list nodes the queue allocates at a time when it runs out of
+ * spare ones.
+ */
+#define FIBER_QUEUE_NODES_PER_CHUNK 5
+
+/**
+ * A block of list nodes allocated with a single malloc. The queue keeps every
+ * chunk it allocates, chained through `next`, until the queue is destroyed.
+ */
+typedef struct FiberQueueNodeChunk
+{
+    struct FiberQueueNodeChunk *next;
+    Node nodes[FIBER_QUEUE_NODES_PER_CHUNK];
+} FiberQueueNodeChunk;
+
 typedef struct FiberQueue
 {
     DoublyLinkedList *list;
+
+    /**
+     * Nodes that aren't holding a Fiber, ready for the next addFiber().
+     * They form a singly linked stack through each node's `next` pointer.
+     */
+    Node *spareNodes;
+
+    /** Every chunk of nodes the queue has allocated, so they can be freed. */
+    FiberQueueNodeChunk *chunks;
 
 } FiberQueue;
 
@@ -44,6 +69,7 @@ typedef struct Fiber
 } Fiber;
 
 FiberQueue *createFiberQueue();
+void destroyFiberQueue(FiberQueue *queue);
 Fiber *createFiber(FiberHandler handler, void *initialState);
 Fiber *addFiber(FiberQueue *queue, Fiber *fiber);
 Fiber *getFiber(FiberQueue *queue);

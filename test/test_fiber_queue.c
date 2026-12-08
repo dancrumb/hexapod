@@ -7,9 +7,8 @@
 
 /*
  * Behaviour these tests assume, where the header leaves it open:
- *  - createFiberQueue() returns a malloc'd, empty queue. There is no destroy
- *    function yet, so the teardown below drains the queue and frees
- *    queue->list and the queue itself.
+ *  - createFiberQueue() returns a malloc'd, empty queue, which
+ *    destroyFiberQueue() frees along with every node the queue allocated.
  *  - createFiber() returns a malloc'd Fiber holding the given handler and
  *    state, which the caller releases with free(). A NULL handler is
  *    rejected with NULL; a NULL state is fine.
@@ -18,9 +17,12 @@
  *    fiber at the tail and returns it.
  *  - The queue doesn't own fibers: it never frees them or changes their
  *    handler or state.
- *  - Any memory the queue allocates to hold a fiber is freed when the fiber
- *    is retrieved. Tests are built with UNIT_TESTING, so cmocka fails any
- *    test that leaks.
+ *  - The queue allocates list nodes FIBER_QUEUE_NODES_PER_CHUNK at a time,
+ *    one chunk up front, and keeps them for reuse when fibers are retrieved.
+ *    It only allocates again when more fibers are queued at once than it has
+ *    nodes for. Tests are built with UNIT_TESTING, so cmocka fails any test
+ *    that leaks: a test that grows the fixture's queue past its first chunk
+ *    would fail, so tests that need more nodes use their own queue.
  *  - Passing a NULL queue or fiber does nothing and returns NULL.
  */
 
@@ -38,14 +40,9 @@ static int destroy_queue(void **state)
     FiberQueue *queue = *state;
     if (queue != NULL)
     {
-        // Only needed when a test fails partway through. The queue doesn't own
-        // its fibers (tests create and free their own), so don't free them here.
-        // Bounded, so a broken getFiber() can't hang the test run.
-        for (int i = 0; i < 1000 && getFiber(queue) != NULL; i++)
-        {
-        }
-        free(queue->list);
-        free(queue);
+        // The queue doesn't own its fibers (tests create and free their own),
+        // so any left on it aren't freed here.
+        destroyFiberQueue(queue);
     }
     *state = NULL;
     return 0;
@@ -149,8 +146,7 @@ static void test_add_returns_added_fiber(void **state)
 
     assert_ptr_equal(&a, addFiber(queue, &a));
 
-    // Take it back out: cmocka checks for leaks as soon as the test returns,
-    // before teardown, so a test must not leave fibers in the queue.
+    // Take it back out, so the test leaves the queue as it found it.
     assert_ptr_equal(&a, getFiber(queue));
 }
 
@@ -276,6 +272,128 @@ static void test_fibers_from_create_fiber_can_be_queued(void **state)
     assert_ptr_equal(b, getFiber(queue));
     free(a);
     free(b);
+}
+
+/* ---- node memory ----------------------------------------------------- */
+
+static size_t count_chunks(const FiberQueue *queue)
+{
+    size_t count = 0;
+    for (const FiberQueueNodeChunk *chunk = queue->chunks; chunk != NULL; chunk = chunk->next)
+    {
+        count++;
+    }
+    return count;
+}
+
+static size_t count_spare_nodes(const FiberQueue *queue)
+{
+    size_t count = 0;
+    for (const Node *node = queue->spareNodes; node != NULL; node = node->next)
+    {
+        count++;
+    }
+    return count;
+}
+
+static void test_new_queue_has_one_chunk_of_spare_nodes(void **state)
+{
+    FiberQueue *queue = *state;
+
+    assert_int_equal(1, count_chunks(queue));
+    assert_int_equal(FIBER_QUEUE_NODES_PER_CHUNK, count_spare_nodes(queue));
+}
+
+static void test_add_uses_a_spare_node_and_get_returns_it(void **state)
+{
+    FiberQueue *queue = *state;
+    Fiber a = {.handler = keep};
+
+    addFiber(queue, &a);
+    assert_int_equal(FIBER_QUEUE_NODES_PER_CHUNK - 1, count_spare_nodes(queue));
+
+    getFiber(queue);
+    assert_int_equal(FIBER_QUEUE_NODES_PER_CHUNK, count_spare_nodes(queue));
+    assert_int_equal(1, count_chunks(queue));
+}
+
+static void test_nodes_are_reused_without_allocating(void **state)
+{
+    FiberQueue *queue = *state;
+    Fiber fibers[FIBER_QUEUE_NODES_PER_CHUNK];
+    FiberQueueNodeChunk *first_chunk = queue->chunks;
+
+    // Fill and empty the queue many times over; a full chunk is enough for
+    // all of it, so the queue must never allocate another.
+    for (int round = 0; round < 20; round++)
+    {
+        for (int i = 0; i < FIBER_QUEUE_NODES_PER_CHUNK; i++)
+        {
+            fibers[i] = (Fiber){.handler = keep};
+            addFiber(queue, &fibers[i]);
+        }
+        assert_int_equal(0, count_spare_nodes(queue));
+        for (int i = 0; i < FIBER_QUEUE_NODES_PER_CHUNK; i++)
+        {
+            assert_ptr_equal(&fibers[i], getFiber(queue));
+        }
+        assert_null(getFiber(queue));
+    }
+
+    assert_ptr_equal(first_chunk, queue->chunks);
+    assert_int_equal(1, count_chunks(queue));
+    assert_int_equal(FIBER_QUEUE_NODES_PER_CHUNK, count_spare_nodes(queue));
+}
+
+static void test_queue_grows_a_chunk_at_a_time(void **state)
+{
+    (void)state;
+    // Its own queue: growing the fixture's would count as a leak in this test.
+    FiberQueue *queue = createFiberQueue();
+    enum { COUNT = 2 * FIBER_QUEUE_NODES_PER_CHUNK + 1 };
+    Fiber fibers[COUNT];
+
+    for (int i = 0; i < COUNT; i++)
+    {
+        fibers[i] = (Fiber){.handler = keep};
+        assert_ptr_equal(&fibers[i], addFiber(queue, &fibers[i]));
+    }
+    assert_int_equal(3, count_chunks(queue));
+    assert_int_equal(3 * FIBER_QUEUE_NODES_PER_CHUNK - COUNT, count_spare_nodes(queue));
+
+    for (int i = 0; i < COUNT; i++)
+    {
+        assert_ptr_equal(&fibers[i], getFiber(queue));
+    }
+    assert_null(getFiber(queue));
+
+    // Retrieving keeps the memory: every node is spare again.
+    assert_int_equal(3, count_chunks(queue));
+    assert_int_equal(3 * FIBER_QUEUE_NODES_PER_CHUNK, count_spare_nodes(queue));
+
+    destroyFiberQueue(queue);
+}
+
+static void test_destroy_leaves_queued_fibers_alone(void **state)
+{
+    (void)state;
+    FiberQueue *queue = createFiberQueue();
+    int value = 7;
+    Fiber *a = createFiber(keep, &value);
+    addFiber(queue, a);
+
+    destroyFiberQueue(queue);
+
+    assert_ptr_equal(keep, a->handler);
+    assert_ptr_equal(&value, a->state);
+    free(a);
+}
+
+static void test_destroy_null_queue_does_nothing(void **state)
+{
+    (void)state;
+
+    destroyFiberQueue(NULL);
 }
 
 /* ---- NULL arguments -------------------------------------------------- */
@@ -410,6 +528,13 @@ int main(void)
         QUEUE_TEST(test_queue_is_usable_after_being_emptied),
         QUEUE_TEST(test_queues_are_independent),
         QUEUE_TEST(test_fibers_from_create_fiber_can_be_queued),
+
+        QUEUE_TEST(test_new_queue_has_one_chunk_of_spare_nodes),
+        QUEUE_TEST(test_add_uses_a_spare_node_and_get_returns_it),
+        QUEUE_TEST(test_nodes_are_reused_without_allocating),
+        QUEUE_TEST(test_queue_grows_a_chunk_at_a_time),
+        QUEUE_TEST(test_destroy_leaves_queued_fibers_alone),
+        QUEUE_TEST(test_destroy_null_queue_does_nothing),
 
         QUEUE_TEST(test_add_null_fiber_returns_null_and_leaves_queue_unchanged),
         QUEUE_TEST(test_add_to_null_queue_returns_null),
