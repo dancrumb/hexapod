@@ -60,7 +60,9 @@ add_host_test(test_stack test_stack.c stack.c)
 
 add_host_test(test_queue test_queue.c queue.c)
 
-add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c double-link-list.c)
+add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c double-link-list.c servo_pulses.c)
+
+add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c)
 
 add_host_test(test_clamp test_clamp.c clamp.c)
 
@@ -72,3 +74,4 @@ add_test(NAME stack COMMAND test_stack)
 add_test(NAME queue COMMAND test_queue)
 add_test(NAME move_leg COMMAND test_move_leg)
 add_test(NAME clamp COMMAND test_clamp)
+add_test(NAME servo_pulses COMMAND test_servo_pulses)

@@ -17,6 +17,16 @@ static inline absolute_time_t get_absolute_time(void)
     return host_time_us;
 }
 
+static inline absolute_time_t from_us_since_boot(uint64_t us)
+{
+    return us;
+}
+
+static inline uint64_t to_us_since_boot(absolute_time_t t)
+{
+    return t;
+}
+
 // Microseconds from `from` to `to`; negative if `to` is earlier.
 static inline int64_t absolute_time_diff_us(absolute_time_t from, absolute_time_t to)
 {

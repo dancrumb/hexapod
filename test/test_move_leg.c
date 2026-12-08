@@ -7,9 +7,10 @@
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
 #include "fibers/move_leg.h"
+#include "servo_pulses.h"
 
 /*
- * mapAngleToPulseWidth() maps -π/2..π/2 rad linearly onto 1000..2000 µs.
+ * mapAngleToPulseWidth() maps -π/2..π/2 rad linearly onto 500..2400 µs.
  * The result is a whole number of µs, so an angle whose exact pulse width is
  * fractional may come out up to 1 µs off.
  */
@@ -18,39 +19,39 @@
 /* The exact (unrounded) pulse width for an angle in degrees. */
 static double exact_pulse_width(int degrees)
 {
-    return 1500.0 + degrees * (500.0 / 90.0);
+    return 1450.0 + degrees * (950.0 / 90.0);
 }
 
-static void test_minus_90_is_1000us(void **state)
+static void test_minus_90_is_500us(void **state)
 {
     (void)state;
-    assert_uint_equal(1000, mapAngleToPulseWidth(-M_PI_2));
+    assert_uint_equal(500, mapAngleToPulseWidth(-M_PI_2));
 }
 
-static void test_zero_is_1500us(void **state)
+static void test_zero_is_1450us(void **state)
 {
     (void)state;
-    assert_uint_equal(1500, mapAngleToPulseWidth(0.0));
+    assert_uint_equal(1450, mapAngleToPulseWidth(0.0));
 }
 
-static void test_plus_90_is_2000us(void **state)
+static void test_plus_90_is_2400us(void **state)
 {
     (void)state;
-    assert_uint_equal(2000, mapAngleToPulseWidth(M_PI_2));
+    assert_uint_equal(2400, mapAngleToPulseWidth(M_PI_2));
 }
 
 static void test_plus_and_minus_45(void **state)
 {
     (void)state;
-    assert_uint_equal(1250, mapAngleToPulseWidth(-M_PI_4));
-    assert_uint_equal(1750, mapAngleToPulseWidth(M_PI_4));
+    assert_uint_equal(975, mapAngleToPulseWidth(-M_PI_4));
+    assert_uint_equal(1925, mapAngleToPulseWidth(M_PI_4));
 }
 
 /* Angles that land on a whole number of µs must map exactly. */
 static void test_whole_microsecond_angles_are_exact(void **state)
 {
     (void)state;
-    /* 9° is exactly 50 µs. */
+    /* 9° is exactly 95 µs. */
     for (int degrees = -90; degrees <= 90; degrees += 9)
     {
         assert_uint_equal((uint16_t)exact_pulse_width(degrees), mapAngleToPulseWidth(DEG(degrees)));
@@ -67,14 +68,14 @@ static void test_every_degree_is_within_1us(void **state)
     }
 }
 
-/* Equal and opposite angles sit equally far either side of 1500 µs (to within 1 µs). */
+/* Equal and opposite angles sit equally far either side of 1450 µs (to within 1 µs). */
 static void test_symmetric_about_center(void **state)
 {
     (void)state;
     for (int degrees = 1; degrees <= 90; degrees++)
     {
-        int above = mapAngleToPulseWidth(DEG(degrees)) - 1500;
-        int below = 1500 - mapAngleToPulseWidth(DEG(-degrees));
+        int above = mapAngleToPulseWidth(DEG(degrees)) - 1450;
+        int below = 1450 - mapAngleToPulseWidth(DEG(-degrees));
         assert_true(abs(above - below) <= 1);
     }
 }
@@ -94,11 +95,12 @@ static void test_increases_with_angle(void **state)
 
 /*
  * stepJoint() moves a joint 1 µs towards its target once a full period for
- * its speed has passed since lastStep. The periods, in µs:
+ * its speed has passed since lastStep. The periods, in µs, are each speed's
+ * time for the full 1,900 µs range divided by 1,900:
  */
-#define PERIOD_SLOW 8000
-#define PERIOD_NORMAL 4000
-#define PERIOD_FAST 2000
+#define PERIOD_SLOW 4211
+#define PERIOD_NORMAL 2105
+#define PERIOD_FAST 1053
 
 /* An arbitrary time for the joint's last step. */
 #define T0 1000000
@@ -160,18 +162,26 @@ static void test_step_period_depends_on_speed(void **state)
     assert_uint_equal(1501, j.current);
 }
 
-/* Normal sweeps the full 180° (1000 µs) in 4 s. */
-static void test_normal_sweeps_180_degrees_in_4s(void **state)
+/* Returns how long, in µs, a joint takes to sweep the full 180° at the given speed. */
+static absolute_time_t sweep_time(JointSpeed speed, absolute_time_t period)
 {
-    (void)state;
-    JointState j = joint(1000, 2000, SPEED_NORMAL);
+    JointState j = joint(MINUS90_uS, PLUS90_uS, speed);
     absolute_time_t now = T0;
     while (j.current != j.target)
     {
-        now += PERIOD_NORMAL;
+        now += period;
         stepJoint(&j, now);
     }
-    assert_uint_equal(T0 + 4000000, now);
+    return now - T0;
+}
+
+/* The full 180° (500 to 2400 µs) takes 8 s, 4 s or 2 s, to within 1 ms. */
+static void test_sweep_times(void **state)
+{
+    (void)state;
+    assert_in_range(sweep_time(SPEED_SLOW, PERIOD_SLOW), 8000000 - 1000, 8000000 + 1000);
+    assert_in_range(sweep_time(SPEED_NORMAL, PERIOD_NORMAL), 4000000 - 1000, 4000000 + 1000);
+    assert_in_range(sweep_time(SPEED_FAST, PERIOD_FAST), 2000000 - 1000, 2000000 + 1000);
 }
 
 /* At full speed a joint jumps straight to its target, without waiting. */
@@ -254,7 +264,7 @@ static void test_get_leg_fiber_sets_up_leg(void **state)
         for (int j = 0; j < JOINT_COUNT; j++)
         {
             assert_uint_equal(1500, leg->joints[j].current);
-            assert_uint_equal(1500, leg->joints[j].target);
+            assert_uint_equal(MINUS90_uS, leg->joints[j].target);
             assert_uint_equal(SPEED_NORMAL, leg->joints[j].speed);
         }
 
@@ -280,48 +290,31 @@ static void test_get_leg_fiber_rejects_bad_leg_numbers(void **state)
 }
 
 /*
- * PWM. Each test sets up leg 0 at time PWM_T0, with its joints at three
- * different pulse widths, then moves the host clock to check the pins.
+ * Servo pulses. Each test sets up leg 0, then checks what it has told the
+ * servo pulses (servo_pulses.c, which has its own tests).
  */
-#define PWM_T0 5000000
-#define CYCLE 20000
-#define HIP_PW 1000
-#define KNEE_PW 1500
-#define ANKLE_PW 2000
+static Fiber *leg_fiber;
 
-static Fiber *pwm_fiber;
-
-static int set_up_pwm_leg(void **state)
+static int set_up_leg(void **state)
 {
     (void)state;
-    host_time_us = PWM_T0;
-    pwm_fiber = getLegFiber(0);
-    LegState *leg = pwm_fiber->state;
-    leg->joints[HIP].current = leg->joints[HIP].target = HIP_PW;
-    leg->joints[KNEE].current = leg->joints[KNEE].target = KNEE_PW;
-    leg->joints[ANKLE].current = leg->joints[ANKLE].target = ANKLE_PW;
+    host_time_us = T0;
+    leg_fiber = getLegFiber(0);
     return 0;
 }
 
-static int tear_down_pwm_leg(void **state)
+static int tear_down_leg(void **state)
 {
     (void)state;
-    free(pwm_fiber);
-    pwm_fiber = NULL;
+    free(leg_fiber);
+    leg_fiber = NULL;
+    servoPulsesStop();
     host_time_us = 0;
     return 0;
 }
 
-/* Runs servicePwm at the given time and returns a bitmask of high pins: 1 hip, 2 knee, 4 ankle. */
-static int pwm_at(absolute_time_t time)
-{
-    host_time_us = time;
-    assert_ptr_equal(pwm_fiber, servicePwm(pwm_fiber));
-    return (host_gpio[LEG_PINS[0].hip].level ? 1 : 0) | (host_gpio[LEG_PINS[0].knee].level ? 2 : 0) |
-           (host_gpio[LEG_PINS[0].ankle].level ? 4 : 0);
-}
-
-static void test_get_leg_fiber_makes_pins_low_outputs(void **state)
+/* getLegFiber() attaches each joint's pin as a low output, at the centre position. */
+static void test_get_leg_fiber_attaches_servos(void **state)
 {
     (void)state;
     const uint8_t pins[] = {LEG_PINS[0].hip, LEG_PINS[0].knee, LEG_PINS[0].ankle};
@@ -330,97 +323,44 @@ static void test_get_leg_fiber_makes_pins_low_outputs(void **state)
         assert_true(host_gpio[pins[i]].initialised);
         assert_true(host_gpio[pins[i]].output);
         assert_false(host_gpio[pins[i]].level);
+        assert_uint_equal(CENTER_POINT_uS, servoGetWidth(pins[i]));
     }
 }
 
-static void test_pwm_no_pulse_before_first_cycle(void **state)
+/* The leg fiber's handler, moveLeg, sets each servo's width to its joint's position. */
+static void test_move_leg_sets_servo_widths(void **state)
 {
     (void)state;
-    assert_int_equal(0, pwm_at(PWM_T0));
-    assert_int_equal(0, pwm_at(PWM_T0 + CYCLE - 1));
+    LegState *leg = leg_fiber->state;
+    leg->joints[HIP].current = leg->joints[HIP].target = 1000;
+    leg->joints[KNEE].current = leg->joints[KNEE].target = 1500;
+    leg->joints[ANKLE].current = leg->joints[ANKLE].target = 2000;
+
+    assert_ptr_equal(leg_fiber, leg_fiber->handler(leg_fiber));
+    assert_uint_equal(1000, servoGetWidth(LEG_PINS[0].hip));
+    assert_uint_equal(1500, servoGetWidth(LEG_PINS[0].knee));
+    assert_uint_equal(2000, servoGetWidth(LEG_PINS[0].ankle));
 }
 
-static void test_pwm_cycle_start_raises_every_pin(void **state)
+/* moveLeg steps a joint before passing on its width. */
+static void test_move_leg_passes_on_stepped_position(void **state)
 {
     (void)state;
-    assert_int_equal(1 | 2 | 4, pwm_at(PWM_T0 + CYCLE));
-    assert_uint_equal(PWM_T0 + CYCLE, ((LegState *)pwm_fiber->state)->pwmClock);
+    LegState *leg = leg_fiber->state;
+    host_time_us = T0 + PERIOD_NORMAL;
+    leg_fiber->handler(leg_fiber);
+    assert_uint_equal(CENTER_POINT_uS - 1, leg->joints[HIP].current);
+    assert_uint_equal(CENTER_POINT_uS - 1, servoGetWidth(LEG_PINS[0].hip));
 }
 
-/* Each pin stays high for exactly its joint's pulse width. */
-static void test_pwm_each_pulse_lasts_its_width(void **state)
-{
-    (void)state;
-    const absolute_time_t start = PWM_T0 + CYCLE;
-    assert_int_equal(1 | 2 | 4, pwm_at(start));
-    assert_int_equal(1 | 2 | 4, pwm_at(start + HIP_PW - 1));
-    assert_int_equal(2 | 4, pwm_at(start + HIP_PW));
-    assert_int_equal(2 | 4, pwm_at(start + KNEE_PW - 1));
-    assert_int_equal(4, pwm_at(start + KNEE_PW));
-    assert_int_equal(4, pwm_at(start + ANKLE_PW - 1));
-    assert_int_equal(0, pwm_at(start + ANKLE_PW));
-    assert_int_equal(0, pwm_at(start + CYCLE - 1));
-}
-
-static void test_pwm_next_cycle_raises_pins_again(void **state)
-{
-    (void)state;
-    const absolute_time_t start = PWM_T0 + CYCLE;
-    pwm_at(start);
-    assert_int_equal(0, pwm_at(start + ANKLE_PW));
-    assert_int_equal(1 | 2 | 4, pwm_at(start + CYCLE));
-    assert_int_equal(2 | 4, pwm_at(start + CYCLE + HIP_PW));
-}
-
-/* A pulse that ends between two runs ends at the next run, so it runs long. */
-static void test_pwm_late_run_ends_pulse_late(void **state)
-{
-    (void)state;
-    const absolute_time_t start = PWM_T0 + CYCLE;
-    pwm_at(start);
-    assert_int_equal(0, pwm_at(start + ANKLE_PW + 300));
-}
-
-/* If a run is late for the next cycle, the new cycle starts at that run. */
-static void test_pwm_late_cycle_restarts_from_now(void **state)
-{
-    (void)state;
-    const absolute_time_t late = PWM_T0 + CYCLE + 7000;
-    assert_int_equal(1 | 2 | 4, pwm_at(late));
-    assert_uint_equal(late, ((LegState *)pwm_fiber->state)->pwmClock);
-    assert_int_equal(2 | 4, pwm_at(late + HIP_PW));
-}
-
-/* A joint that moves changes the width of the next pulses. */
-static void test_pwm_follows_joint_position(void **state)
-{
-    (void)state;
-    const absolute_time_t start = PWM_T0 + CYCLE;
-    ((LegState *)pwm_fiber->state)->joints[HIP].current = 1200;
-    pwm_at(start);
-    assert_true(pwm_at(start + 1199) & 1);
-    assert_false(pwm_at(start + 1200) & 1);
-}
-
-/* The leg fiber's handler, moveLeg, drives the pulses too. */
-static void test_move_leg_drives_pwm(void **state)
-{
-    (void)state;
-    host_time_us = PWM_T0 + CYCLE;
-    assert_ptr_equal(pwm_fiber, pwm_fiber->handler(pwm_fiber));
-    assert_true(host_gpio[LEG_PINS[0].hip].level);
-    assert_true(host_gpio[LEG_PINS[0].knee].level);
-    assert_true(host_gpio[LEG_PINS[0].ankle].level);
-}
-
-#define pwm_test(f) cmocka_unit_test_setup_teardown(f, set_up_pwm_leg, tear_down_pwm_leg)
+#define leg_test(f) cmocka_unit_test_setup_teardown(f, set_up_leg, tear_down_leg)
 
 int main(void)
 {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_minus_90_is_1000us),
-        cmocka_unit_test(test_zero_is_1500us),
-        cmocka_unit_test(test_plus_90_is_2000us),
+        cmocka_unit_test(test_minus_90_is_500us),
+        cmocka_unit_test(test_zero_is_1450us),
+        cmocka_unit_test(test_plus_90_is_2400us),
         cmocka_unit_test(test_plus_and_minus_45),
         cmocka_unit_test(test_whole_microsecond_angles_are_exact),
         cmocka_unit_test(test_every_degree_is_within_1us),
@@ -431,7 +371,7 @@ int main(void)
         cmocka_unit_test(test_step_moves_1us_down_towards_target),
         cmocka_unit_test(test_step_moves_only_1us_when_late),
         cmocka_unit_test(test_step_period_depends_on_speed),
-        cmocka_unit_test(test_normal_sweeps_180_degrees_in_4s),
+        cmocka_unit_test(test_sweep_times),
         cmocka_unit_test(test_full_speed_jumps_to_target),
         cmocka_unit_test(test_step_rejects_unknown_speed),
         cmocka_unit_test(test_step_reaches_target_and_stops),
@@ -440,15 +380,9 @@ int main(void)
         cmocka_unit_test(test_get_leg_fiber_sets_up_leg),
         cmocka_unit_test(test_get_leg_fiber_gives_each_leg_its_own_state),
         cmocka_unit_test(test_get_leg_fiber_rejects_bad_leg_numbers),
-        pwm_test(test_get_leg_fiber_makes_pins_low_outputs),
-        pwm_test(test_pwm_no_pulse_before_first_cycle),
-        pwm_test(test_pwm_cycle_start_raises_every_pin),
-        pwm_test(test_pwm_each_pulse_lasts_its_width),
-        pwm_test(test_pwm_next_cycle_raises_pins_again),
-        pwm_test(test_pwm_late_run_ends_pulse_late),
-        pwm_test(test_pwm_late_cycle_restarts_from_now),
-        pwm_test(test_pwm_follows_joint_position),
-        pwm_test(test_move_leg_drives_pwm),
+        leg_test(test_get_leg_fiber_attaches_servos),
+        leg_test(test_move_leg_sets_servo_widths),
+        leg_test(test_move_leg_passes_on_stepped_position),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);

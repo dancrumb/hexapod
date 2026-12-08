@@ -4,6 +4,7 @@
 #define HOST_STUB_HARDWARE_GPIO_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #define GPIO_IN false
 #define GPIO_OUT true
@@ -35,6 +36,30 @@ static inline void gpio_set_dir(unsigned int gpio, bool out)
 static inline void gpio_put(unsigned int gpio, bool value)
 {
     host_gpio[gpio].level = value;
+}
+
+// Sets every pin in the mask high
+static inline void gpio_set_mask(uint32_t mask)
+{
+    for (unsigned int gpio = 0; gpio < 32; gpio++)
+    {
+        if (mask & (1u << gpio))
+        {
+            host_gpio[gpio].level = true;
+        }
+    }
+}
+
+// Sets every pin in the mask low
+static inline void gpio_clr_mask(uint32_t mask)
+{
+    for (unsigned int gpio = 0; gpio < 32; gpio++)
+    {
+        if (mask & (1u << gpio))
+        {
+            host_gpio[gpio].level = false;
+        }
+    }
 }
 
 #endif

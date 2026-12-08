@@ -8,6 +8,22 @@
 #include "pins.h"
 
 /**
+ * We're using SG90 servos:
+ *
+ * Frequency & Period: 50 Hz (20 ms / 20,000 µs cycle time).
+ * Standard Pulse Widths: 1.0 ms (1,000 µs) to 2.0 ms (2,000 µs), which equals a 5% to 10% duty cycle at 50 Hz.
+ * Extended Pulse Widths: Often 0.5 ms (500 µs) to 2.5 ms (2,500 µs)—roughly 2.5% to 12.5% duty cycle—on many 9g servos to reach full mechanical travel.
+ * Center / Neutral: 1.5 ms (1,500 µs), or a 7.5% duty cycle at 50 Hz.
+ *
+ * It rotates at a speed of 0.1s/60° or 600°/s
+ *
+ * 180° range (which we'll take as ±90°)
+ */
+static const uint16_t MINUS90_uS = 500;
+static const uint16_t CENTER_POINT_uS = 1500; // this is our 0°
+static const uint16_t PLUS90_uS = 2400;
+
+/**
  * The joints on a leg, used to index LegState.joints
  */
 typedef enum JointId
@@ -59,10 +75,6 @@ typedef struct JointState
 typedef struct LegState
 {
     /**
-     * The time that the current PWM cycle started
-     */
-    absolute_time_t pwmClock;
-    /**
      * Which leg this state refers to
      */
     uint8_t legNumber;
@@ -74,7 +86,8 @@ typedef struct LegState
 
 /**
  * Maps a joint angle in radians (-π/2 to π/2) to a servo pulse width in µs
- * (1000 to 2000), with 0 rad at 1500 µs.
+ * (MINUS90_uS to PLUS90_uS: 500 to 2400), with 0 rad halfway between, at
+ * 1450 µs.
  */
 uint16_t mapAngleToPulseWidth(double angle);
 
@@ -92,23 +105,22 @@ uint16_t mapAngleToPulseWidth(double angle);
 void stepJoint(JointState *joint, absolute_time_t now);
 
 /**
- * Fiber handler for a leg: steps each joint towards its target, then calls
- * servicePwm() to drive the servo pulses.
+ * Fiber handler for a leg: steps each joint towards its target, then sets
+ * the joint's servo pulse width to its new position. The pulses themselves
+ * come from servo_pulses.c.
  */
 Fiber *moveLeg(Fiber *fiber);
 
 /**
- * Fiber handler that drives a leg's servo pulses in software. Every 20 ms,
- * all of the leg's pins go high, and each pin goes low again once the
- * joint's current pulse width (in µs) has passed. A pulse can run long by
- * up to the time between two runs of this handler.
- */
-Fiber *servicePwm(Fiber *fiber);
-
-/**
- * Sets up leg legNumber (0 to 5) with every joint centred at SPEED_NORMAL and
- * its pin set as an output, and returns a fiber that moves it.
+ * Sets up leg legNumber (0 to 5) with every joint centred and heading to -90°
+ * at SPEED_NORMAL, attaches each joint's pin to the servo pulses at the
+ * centre position, and returns a fiber that moves it.
  */
 Fiber *getLegFiber(uint8_t legNumber);
+
+/**
+ * One state per leg, defined in move_leg.c. getLegFiber() sets each one up.
+ */
+extern LegState legs[6];
 
 #endif

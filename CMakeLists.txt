@@ -53,6 +53,8 @@ add_executable(hexapod hexapod.c
     fibers/move_leg.h
     fibers/console.h
     fibers/console.c
+    servo_pulses.c
+    servo_pulses.h
     
     )
 

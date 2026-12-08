@@ -19,4 +19,10 @@
 // expect_assert_failure(...).
 #define hard_assert(x) mock_assert((int)(x), #x, __FILE__, __LINE__)
 
+// The SDK's name for unsigned int
+typedef unsigned int uint;
+
+// On the Pico this puts a function in RAM; the host has nothing to do.
+#define __not_in_flash_func(func_name) func_name
+
 #endif

@@ -4,6 +4,7 @@
 #include "fiber_queue.h"
 #include "fibers/move_leg.h"
 #include "fibers/console.h"
+#include "servo_pulses.h"
 
 #define UART_ID uart0
 #define BAUD_RATE 115200
@@ -17,6 +18,10 @@ int main()
     gpio_set_function(17, GPIO_FUNC_UART);
     uart_init(UART_ID, BAUD_RATE);
 
+    gpio_set_dir(H0, true);
+    gpio_set_dir(A0, true);
+    gpio_set_dir(K0, true);
+
     FiberQueue *fiberQueue = createFiberQueue();
 
     // Add the 6 fibers for moving the legs
@@ -24,6 +29,7 @@ int main()
     {
         addFiber(fiberQueue, getLegFiber(i));
     }
+    servoPulsesStart();
 
     MessageQueue messageQueue = createMessageQueue();
     addFiber(fiberQueue, createConsoleFiber(messageQueue));
@@ -39,6 +45,21 @@ int main()
             if (fiber != NULL)
             {
                 addFiber(fiberQueue, fiber);
+            }
+            for (size_t i = 0; i < 6; i++)
+            {
+                LegState *leg = &legs[i];
+                for (int joint = 0; joint < JOINT_COUNT; joint++)
+                {
+                    if (leg->joints[joint].current == MINUS90_uS)
+                    {
+                        leg->joints[joint].target = PLUS90_uS;
+                    }
+                    else if (leg->joints[joint].current == PLUS90_uS)
+                    {
+                        leg->joints[joint].target = MINUS90_uS;
+                    }
+                }
             }
         }
     }
