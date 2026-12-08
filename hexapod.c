@@ -6,7 +6,6 @@
 #include "fibers/console.h"
 #include "servo_pulses.h"
 
-#define UART_ID uart0
 #define BAUD_RATE 115200
 
 int main()

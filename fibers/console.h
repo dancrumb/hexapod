@@ -3,9 +3,13 @@
 #include "fiber_queue.h"
 #include "queue.h"
 
+#define UART_ID uart0
+
 typedef struct ConsoleFiberState
 {
     Queue *messages;
+    char *sending;
+    int send_attempts;
 } ConsoleFiberState;
 
 typedef char *MessageQueueEntry;

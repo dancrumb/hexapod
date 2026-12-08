@@ -55,6 +55,8 @@ add_executable(hexapod hexapod.c
     fibers/console.c
     servo_pulses.c
     servo_pulses.h
+    uart_dma.h
+    uart_dma.c
     
     )
 
@@ -67,7 +69,7 @@ pico_enable_stdio_usb(hexapod 0)
 
 # Add the standard library to the build
 target_link_libraries(hexapod
-        pico_stdlib)
+        pico_stdlib hardware_dma)
 
 # Add the malloc library to the build
 target_link_libraries(hexapod
