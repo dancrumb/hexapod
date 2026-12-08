@@ -11,6 +11,7 @@ Checks: >
   readability-*,
   -bugprone-easily-swappable-parameters,
   -cert-err33-c,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
   -misc-include-cleaner,
   -misc-use-internal-linkage,
   -readability-identifier-length,
@@ -19,6 +20,10 @@ Checks: >
   -readability-uppercase-literal-suffix,
   -readability-braces-around-statements,
   -readability-avoid-unconditional-preprocessor-if
+
+# DeprecatedOrUnsafeBufferHandling flags every memcpy, memset, strcpy, etc. and
+# asks for the C11 Annex K versions (memcpy_s, ...), which neither newlib (the
+# Pico's C library) nor glibc (the host tests') provides.
 
 # Only report problems in this project's own headers, not the Pico SDK or cmocka.
 HeaderFilterRegex: '^.*/hexapod/[^/]+\.h$'
