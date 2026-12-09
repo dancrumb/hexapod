@@ -21,7 +21,7 @@
  */
 static const uint16_t MINUS90_uS = 500;
 static const uint16_t CENTER_POINT_uS = 1500; // this is our 0°
-static const uint16_t PLUS90_uS = 2400;
+static const uint16_t PLUS90_uS = 2500;
 
 /**
  * The joints on a leg, used to index LegState.joints
@@ -85,9 +85,9 @@ typedef struct LegState
 } LegState;
 
 /**
- * Maps a joint angle in radians (-π/2 to π/2) to a servo pulse width in µs
- * (MINUS90_uS to PLUS90_uS: 500 to 2400), with 0 rad halfway between, at
- * 1450 µs.
+ * Maps a joint angle in radians (-π/2 to π/2) linearly to a servo pulse
+ * width in µs (MINUS90_uS to PLUS90_uS), rounded to the nearest µs. 0 rad is
+ * halfway between the two.
  */
 uint16_t mapAngleToPulseWidth(double angle);
 

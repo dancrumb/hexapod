@@ -13,31 +13,34 @@ const double MAX_ANGLE = M_PI_2;
 
 uint16_t mapAngleToPulseWidth(double angle)
 {
-    return (uint16_t)(MINUS90_uS + (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE) * (PLUS90_uS - MINUS90_uS));
+    // Round rather than truncate: an angle that should land exactly on a
+    // whole µs can come out a hair under it in floating point.
+    return (uint16_t)lround(MINUS90_uS + (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE) * (PLUS90_uS - MINUS90_uS));
 }
 
 LegState legs[6];
 
 /**
- * A joint steps 1 µs at a time, and the full 180° range is 1,900 µs
- * (MINUS90_uS to PLUS90_uS), so a sweep taking T seconds steps once every
- * T / 1,900 s, rounded to the nearest µs.
- *
- * | speed  | 180° in | step period (µs) |
- * +--------+---------+------------------+
- * | SLOW   | 8 s     | 4,211            |
- * | NORMAL | 4 s     | 2,105            |
- * | FAST   | 2 s     | 1,053            |
+ * How long each speed takes to sweep the full 180°, in µs.
  *
  * SPEED_FULL doesn't step: the servo itself moves at about 600°/s.
- *
- * These need recalculating if MINUS90_uS or PLUS90_uS change.
  */
-static const uint32_t STEP_PERIODS_uS[] = {
-    [SPEED_SLOW] = 4211,
-    [SPEED_NORMAL] = 2105,
-    [SPEED_FAST] = 1053,
+static const uint32_t SWEEP_TIMES_uS[] = {
+    [SPEED_SLOW] = 8000000,
+    [SPEED_NORMAL] = 4000000,
+    [SPEED_FAST] = 2000000,
 };
+
+/**
+ * A joint steps 1 µs at a time across the full range, MINUS90_uS to
+ * PLUS90_uS, so a sweep taking T steps once every T / range, rounded to the
+ * nearest µs. Worked out here so it follows any change to the range.
+ */
+static uint32_t stepPeriod(JointSpeed speed)
+{
+    const uint32_t range = PLUS90_uS - MINUS90_uS;
+    return (SWEEP_TIMES_uS[speed] + range / 2) / range;
+}
 
 void stepJoint(JointState *joint, const absolute_time_t now)
 {
@@ -57,7 +60,7 @@ void stepJoint(JointState *joint, const absolute_time_t now)
         return;
     }
 
-    const uint32_t period = STEP_PERIODS_uS[joint->speed];
+    const uint32_t period = stepPeriod(joint->speed);
     if (absolute_time_diff_us(joint->lastStep, now) < period)
     {
         return;
@@ -108,7 +111,7 @@ Fiber *getLegFiber(const uint8_t legNumber)
         leg->joints[joint] = (JointState){
             .pin = jointPins[joint],
             .current = CENTER_POINT_uS,
-            .target = MINUS90_uS,
+            .target = CENTER_POINT_uS,
             .speed = SPEED_NORMAL,
             .lastStep = now,
         };

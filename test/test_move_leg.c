@@ -10,52 +10,71 @@
 #include "servo_pulses.h"
 
 /*
- * mapAngleToPulseWidth() maps -π/2..π/2 rad linearly onto 500..2400 µs.
- * The result is a whole number of µs, so an angle whose exact pulse width is
- * fractional may come out up to 1 µs off.
+ * mapAngleToPulseWidth() maps -π/2..π/2 rad linearly onto
+ * MINUS90_uS..PLUS90_uS, so 0 rad is the midpoint of the two (which isn't
+ * necessarily CENTER_POINT_uS). The result is rounded to a whole number of
+ * µs, so an angle whose exact pulse width is fractional may come out up to
+ * 0.5 µs off. The tests below allow 1 µs.
+ *
+ * The expected values below are worked out from MINUS90_uS and PLUS90_uS, so
+ * the tests still hold if those are recalibrated.
  */
 #define DEG(d) ((d) * M_PI / 180.0)
+
+/* The pulse width for 0 rad: halfway between the ±90° widths. */
+#define MIDPOINT_uS ((MINUS90_uS + PLUS90_uS) / 2.0)
+
+/* How many µs one degree moves the pulse width. */
+#define US_PER_DEGREE ((PLUS90_uS - MINUS90_uS) / 180.0)
 
 /* The exact (unrounded) pulse width for an angle in degrees. */
 static double exact_pulse_width(int degrees)
 {
-    return 1450.0 + degrees * (950.0 / 90.0);
+    return MIDPOINT_uS + degrees * US_PER_DEGREE;
 }
 
-static void test_minus_90_is_500us(void **state)
+static void test_minus_90_is_minus90_us(void **state)
 {
     (void)state;
-    assert_uint_equal(500, mapAngleToPulseWidth(-M_PI_2));
+    assert_uint_equal(MINUS90_uS, mapAngleToPulseWidth(-M_PI_2));
 }
 
-static void test_zero_is_1450us(void **state)
+static void test_zero_is_the_midpoint(void **state)
 {
     (void)state;
-    assert_uint_equal(1450, mapAngleToPulseWidth(0.0));
+    assert_double_equal(MIDPOINT_uS, mapAngleToPulseWidth(0.0), 1.0);
 }
 
-static void test_plus_90_is_2400us(void **state)
+static void test_plus_90_is_plus90_us(void **state)
 {
     (void)state;
-    assert_uint_equal(2400, mapAngleToPulseWidth(M_PI_2));
+    assert_uint_equal(PLUS90_uS, mapAngleToPulseWidth(M_PI_2));
 }
 
+/* ±45° are halfway between the midpoint and each end. */
 static void test_plus_and_minus_45(void **state)
 {
     (void)state;
-    assert_uint_equal(975, mapAngleToPulseWidth(-M_PI_4));
-    assert_uint_equal(1925, mapAngleToPulseWidth(M_PI_4));
+    assert_double_equal((MINUS90_uS + MIDPOINT_uS) / 2.0, mapAngleToPulseWidth(-M_PI_4), 1.0);
+    assert_double_equal((MIDPOINT_uS + PLUS90_uS) / 2.0, mapAngleToPulseWidth(M_PI_4), 1.0);
 }
 
 /* Angles that land on a whole number of µs must map exactly. */
 static void test_whole_microsecond_angles_are_exact(void **state)
 {
     (void)state;
-    /* 9° is exactly 95 µs. */
-    for (int degrees = -90; degrees <= 90; degrees += 9)
+    int checked = 0;
+    for (int degrees = -90; degrees <= 90; degrees++)
     {
-        assert_uint_equal((uint16_t)exact_pulse_width(degrees), mapAngleToPulseWidth(DEG(degrees)));
+        double exact = exact_pulse_width(degrees);
+        if (fabs(exact - round(exact)) < 1e-9)
+        {
+            assert_uint_equal((uint16_t)round(exact), mapAngleToPulseWidth(DEG(degrees)));
+            checked++;
+        }
     }
+    /* At least ±90°, which are whole by definition. */
+    assert_true(checked >= 2);
 }
 
 /* Every whole degree in range is within 1 µs of the exact linear value. */
@@ -68,15 +87,15 @@ static void test_every_degree_is_within_1us(void **state)
     }
 }
 
-/* Equal and opposite angles sit equally far either side of 1450 µs (to within 1 µs). */
-static void test_symmetric_about_center(void **state)
+/* Equal and opposite angles sit equally far either side of the midpoint (to within 1 µs). */
+static void test_symmetric_about_midpoint(void **state)
 {
     (void)state;
     for (int degrees = 1; degrees <= 90; degrees++)
     {
-        int above = mapAngleToPulseWidth(DEG(degrees)) - 1450;
-        int below = 1450 - mapAngleToPulseWidth(DEG(-degrees));
-        assert_true(abs(above - below) <= 1);
+        double above = mapAngleToPulseWidth(DEG(degrees)) - MIDPOINT_uS;
+        double below = MIDPOINT_uS - mapAngleToPulseWidth(DEG(-degrees));
+        assert_true(fabs(above - below) <= 1.0);
     }
 }
 
@@ -96,11 +115,14 @@ static void test_increases_with_angle(void **state)
 /*
  * stepJoint() moves a joint 1 µs towards its target once a full period for
  * its speed has passed since lastStep. The periods, in µs, are each speed's
- * time for the full 1,900 µs range divided by 1,900:
+ * time for the full range (MINUS90_uS to PLUS90_uS) divided by the range,
+ * rounded to the nearest µs.
  */
-#define PERIOD_SLOW 4211
-#define PERIOD_NORMAL 2105
-#define PERIOD_FAST 1053
+#define RANGE_uS (PLUS90_uS - MINUS90_uS)
+#define PERIOD_FOR(sweep_us) (((sweep_us) + RANGE_uS / 2) / RANGE_uS)
+#define PERIOD_SLOW PERIOD_FOR(8000000)
+#define PERIOD_NORMAL PERIOD_FOR(4000000)
+#define PERIOD_FAST PERIOD_FOR(2000000)
 
 /* An arbitrary time for the joint's last step. */
 #define T0 1000000
@@ -175,7 +197,7 @@ static absolute_time_t sweep_time(JointSpeed speed, absolute_time_t period)
     return now - T0;
 }
 
-/* The full 180° (500 to 2400 µs) takes 8 s, 4 s or 2 s, to within 1 ms. */
+/* The full 180° (MINUS90_uS to PLUS90_uS) takes 8 s, 4 s or 2 s, to within 1 ms. */
 static void test_sweep_times(void **state)
 {
     (void)state;
@@ -263,8 +285,8 @@ static void test_get_leg_fiber_sets_up_leg(void **state)
         assert_uint_equal(LEG_PINS[legNumber].ankle, leg->joints[ANKLE].pin);
         for (int j = 0; j < JOINT_COUNT; j++)
         {
-            assert_uint_equal(1500, leg->joints[j].current);
-            assert_uint_equal(MINUS90_uS, leg->joints[j].target);
+            assert_uint_equal(CENTER_POINT_uS, leg->joints[j].current);
+            assert_uint_equal(CENTER_POINT_uS, leg->joints[j].target);
             assert_uint_equal(SPEED_NORMAL, leg->joints[j].speed);
         }
 
@@ -347,6 +369,7 @@ static void test_move_leg_passes_on_stepped_position(void **state)
 {
     (void)state;
     LegState *leg = leg_fiber->state;
+    leg->joints[HIP].target = MINUS90_uS;
     host_time_us = T0 + PERIOD_NORMAL;
     leg_fiber->handler(leg_fiber);
     assert_uint_equal(CENTER_POINT_uS - 1, leg->joints[HIP].current);
@@ -358,13 +381,13 @@ static void test_move_leg_passes_on_stepped_position(void **state)
 int main(void)
 {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_minus_90_is_500us),
-        cmocka_unit_test(test_zero_is_1450us),
-        cmocka_unit_test(test_plus_90_is_2400us),
+        cmocka_unit_test(test_minus_90_is_minus90_us),
+        cmocka_unit_test(test_zero_is_the_midpoint),
+        cmocka_unit_test(test_plus_90_is_plus90_us),
         cmocka_unit_test(test_plus_and_minus_45),
         cmocka_unit_test(test_whole_microsecond_angles_are_exact),
         cmocka_unit_test(test_every_degree_is_within_1us),
-        cmocka_unit_test(test_symmetric_about_center),
+        cmocka_unit_test(test_symmetric_about_midpoint),
         cmocka_unit_test(test_increases_with_angle),
         cmocka_unit_test(test_step_waits_for_a_full_period),
         cmocka_unit_test(test_step_moves_1us_up_towards_target),
