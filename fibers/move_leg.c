@@ -118,10 +118,16 @@ Fiber *getLegFiber(const uint8_t legNumber)
     leg->legNumber = legNumber;
     for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
+        const ServoCalibration calibration = {
+            .minus90_uS = MINUS90_uS,
+            .center_uS = CENTER_POINT_uS,
+            .plus90_uS = PLUS90_uS,
+        };
         leg->joints[joint] = (JointState){
             .pin = jointPins[joint],
-            .current = CENTER_POINT_uS,
-            .target = CENTER_POINT_uS,
+            .current = calibration.center_uS,
+            .target = calibration.center_uS,
+            .calibration = calibration,
             .speed = SPEED_NORMAL,
             .lastStep = now,
         };

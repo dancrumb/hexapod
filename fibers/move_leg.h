@@ -47,6 +47,13 @@ typedef enum JointSpeed
     JOINT_SPEED_COUNT
 } JointSpeed;
 
+typedef struct ServoCalibration
+{
+    uint16_t minus90_uS;
+    uint16_t center_uS;
+    uint16_t plus90_uS;
+} ServoCalibration;
+
 typedef struct JointState
 {
     /**
@@ -61,6 +68,10 @@ typedef struct JointState
      * The position the joint is moving to, as a pulse width in µs
      */
     uint16_t target;
+    /**
+     * The calibration for this joint's servo
+     */
+    ServoCalibration calibration;
     /**
      * How fast the joint moves towards its target
      */
