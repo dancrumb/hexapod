@@ -11,7 +11,7 @@
                 "${workspaceFolder}"
             ],
             "defines": [],
-            "compilerPath": "${userHome}/.pico-sdk/toolchain/15_2_Rel1/bin/arm-none-eabi-gcc",
+            "compilerPath": "/usr/bin/clang",
             "cStandard": "gnu17",
             "cppStandard": "c++14",
             "intelliSenseMode": "linux-gcc-arm"
