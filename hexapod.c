@@ -50,16 +50,16 @@ int main()
             }
             for (size_t i = 0; i < 6; i++)
             {
-                LegState *leg = &legs[i];
+                JointState *leg = legs[i];
                 for (int joint = 0; joint < JOINT_COUNT; joint++)
                 {
-                    if (leg->joints[joint].current == MINUS90_uS)
+                    if (leg[joint].current == MINUS90_uS)
                     {
-                        leg->joints[joint].target = PLUS90_uS;
+                        leg[joint].target = PLUS90_uS;
                     }
-                    else if (leg->joints[joint].current == PLUS90_uS)
+                    else if (leg[joint].current == PLUS90_uS)
                     {
-                        leg->joints[joint].target = MINUS90_uS;
+                        leg[joint].target = MINUS90_uS;
                     }
                 }
             }
