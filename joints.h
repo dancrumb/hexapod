@@ -5,8 +5,16 @@
 #define SHIN 100
 
 #define B (2 * THIGH * SHIN)
-#define A ((THIGH * THIGH + SHIN * SHIN) / B)
+// Divide as double: with integer lengths, integer division would truncate
+// this whenever THIGH and SHIN differ.
+#define A ((THIGH * THIGH + SHIN * SHIN) / (double)B)
 
-float *joints(float x, float y);
+typedef struct JointAngles
+{
+    float knee;
+    float ankle;
+} JointAngles;
+
+JointAngles *joints(float x, float y);
 
 #endif

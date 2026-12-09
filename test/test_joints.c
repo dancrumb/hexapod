@@ -9,14 +9,20 @@
 #define EPSILON 1e-5F
 
 /*
+ * joints() returns a malloc'd JointAngles, which the caller frees:
+ *  - knee: the thigh's angle up from horizontal
+ *  - ankle: the shin's angle from the line of the thigh (negative bends it down)
+ */
+
+/*
  * Thigh and shin: /\ configuration
  */
 static void test_up_and_out(void **state)
 {
     (void)state;
-    float *angles = joints(sqrt(THIGH * THIGH + SHIN * SHIN), 0);
-    assert_float_equal(M_PI_4, angles[0], EPSILON);
-    assert_float_equal(-M_PI_2, angles[1], EPSILON);
+    JointAngles *angles = joints(sqrt(THIGH * THIGH + SHIN * SHIN), 0);
+    assert_float_equal(M_PI_4, angles->knee, EPSILON);
+    assert_float_equal(-M_PI_2, angles->ankle, EPSILON);
     free(angles);
 }
 
@@ -26,9 +32,9 @@ static void test_up_and_out(void **state)
 static void test_up_and_down(void **state)
 {
     (void)state;
-    float *angles = joints(M_SQRT1_2 * THIGH, M_SQRT1_2 * THIGH - SHIN);
-    assert_float_equal(M_PI_4, angles[0], EPSILON);
-    assert_float_equal(-M_PI_2 - M_PI_4, angles[1], EPSILON);
+    JointAngles *angles = joints(M_SQRT1_2 * THIGH, M_SQRT1_2 * THIGH - SHIN);
+    assert_float_equal(M_PI_4, angles->knee, EPSILON);
+    assert_float_equal(-M_PI_2 - M_PI_4, angles->ankle, EPSILON);
     free(angles);
 }
 
@@ -39,9 +45,9 @@ static void test_up_and_down(void **state)
 static void test_flat_and_down(void **state)
 {
     (void)state;
-    float *angles = joints(THIGH, -SHIN);
-    assert_float_equal(0.0F, angles[0], EPSILON);
-    assert_float_equal(-M_PI_2, angles[1], EPSILON);
+    JointAngles *angles = joints(THIGH, -SHIN);
+    assert_float_equal(0.0F, angles->knee, EPSILON);
+    assert_float_equal(-M_PI_2, angles->ankle, EPSILON);
     free(angles);
 }
 
@@ -51,9 +57,9 @@ static void test_flat_and_down(void **state)
 static void test_parallel_flat(void **state)
 {
     (void)state;
-    float *angles = joints(0, 0);
-    assert_float_equal(0.0F, angles[0], EPSILON);
-    assert_float_equal(-M_PI, angles[1], EPSILON);
+    JointAngles *angles = joints(0, 0);
+    assert_float_equal(0.0F, angles->knee, EPSILON);
+    assert_float_equal(-M_PI, angles->ankle, EPSILON);
     free(angles);
 }
 
