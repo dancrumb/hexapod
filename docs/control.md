@@ -9,6 +9,10 @@ skinparam stateDiagramEdgeLabelStyle node
 [*] --> Ready : / setup stack
 
 Ready --> [*] : R / REBOOT
+note on link : total reset
+
+Ready --> Ready : D / dump()
+note on link : Dump memory to UART
 
 Ready --> Awaiting_Joint : C
 note on link : Calibration mode

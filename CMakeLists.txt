@@ -59,6 +59,9 @@ add_executable(hexapod hexapod.c
     uart_dma.c
     shift_register/shift_register.c
     shift_register/shift_register.h
+    state_machine/uart_state_machine.c
+    state_machine/uart_state_machine.h
+    
     )
 
 pico_generate_pio_header(hexapod ${CMAKE_CURRENT_LIST_DIR}/shift_register/shift_register.pio)
