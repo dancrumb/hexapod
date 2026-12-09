@@ -3,3 +3,5 @@ build
 build-host
 *.vcd
 .vscode/c_cpp_properties.json
+schematic/.history
+schematic/~*
