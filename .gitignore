@@ -2,3 +2,4 @@ build
 !.vscode/*
 build-host
 *.vcd
+.vscode/c_cpp_properties.json
