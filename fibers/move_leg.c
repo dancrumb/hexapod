@@ -28,7 +28,7 @@ uint16_t mapAngleToPulseWidth(double angle)
     return (uint16_t)lround(MINUS90_uS + (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE) * (PLUS90_uS - MINUS90_uS));
 }
 
-LegState legs[6];
+Legs legs;
 
 /**
  * How long each speed takes to sweep the full 180°, in µs.
@@ -90,13 +90,13 @@ void stepJoint(JointState *joint, const absolute_time_t now)
 Fiber *moveLeg(Fiber *fiber)
 {
     hard_assert(fiber->state != NULL);
-    LegState *leg = fiber->state;
+    JointState *leg = fiber->state;
     const absolute_time_t now = get_absolute_time();
 
     for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
-        stepJoint(&leg->joints[joint], now);
-        servoSetWidth(leg->joints[joint].pin, leg->joints[joint].current);
+        stepJoint(&leg[joint], now);
+        servoSetWidth(leg[joint].pin, leg[joint].current);
     }
 
     return fiber;
@@ -106,10 +106,9 @@ Fiber *getLegFiber(const uint8_t legNumber)
 {
     hard_assert(legNumber <= 5);
 
-    LegState *leg = &legs[legNumber];
+    JointState *leg = legs[legNumber];
     const absolute_time_t now = get_absolute_time();
 
-    leg->legNumber = legNumber;
     for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
         const ServoCalibration calibration = {
@@ -117,9 +116,9 @@ Fiber *getLegFiber(const uint8_t legNumber)
             .center_uS = CENTER_POINT_uS,
             .plus90_uS = PLUS90_uS,
         };
-
         const uint8_t pin = legNumber * JOINT_COUNT + joint;
-        leg->joints[joint] = (JointState){
+
+        leg[joint] = (JointState){
             .pin = pin,
             .current = calibration.center_uS,
             .target = calibration.center_uS,
@@ -127,7 +126,7 @@ Fiber *getLegFiber(const uint8_t legNumber)
             .speed = SPEED_NORMAL,
             .lastStep = now,
         };
-        servoAttach(pin, leg->joints[joint].current);
+        servoAttach(pin, leg[joint].current);
     }
 
     return createFiber(moveLeg, leg);

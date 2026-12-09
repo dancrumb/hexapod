@@ -293,19 +293,18 @@ static void test_get_leg_fiber_sets_up_leg(void **state)
     {
         Fiber *fiber = getLegFiber(legNumber);
         assert_non_null(fiber);
-        LegState *leg = fiber->state;
+        JointState *leg = fiber->state;
         assert_non_null(leg);
 
-        assert_uint_equal(legNumber, leg->legNumber);
         // Each leg's servos are on the next three outputs, as hip, knee, ankle
-        assert_uint_equal(3 * legNumber, leg->joints[HIP].pin);
-        assert_uint_equal(3 * legNumber + 1, leg->joints[KNEE].pin);
-        assert_uint_equal(3 * legNumber + 2, leg->joints[ANKLE].pin);
+        assert_uint_equal(3 * legNumber, leg[HIP].pin);
+        assert_uint_equal(3 * legNumber + 1, leg[KNEE].pin);
+        assert_uint_equal(3 * legNumber + 2, leg[ANKLE].pin);
         for (int j = 0; j < JOINT_COUNT; j++)
         {
-            assert_uint_equal(CENTER_POINT_uS, leg->joints[j].current);
-            assert_uint_equal(CENTER_POINT_uS, leg->joints[j].target);
-            assert_uint_equal(SPEED_NORMAL, leg->joints[j].speed);
+            assert_uint_equal(CENTER_POINT_uS, leg[j].current);
+            assert_uint_equal(CENTER_POINT_uS, leg[j].target);
+            assert_uint_equal(SPEED_NORMAL, leg[j].speed);
         }
 
         free(fiber);
@@ -368,27 +367,27 @@ static void test_get_leg_fiber_attaches_servos(void **state)
 static void test_move_leg_sets_servo_widths(void **state)
 {
     (void)state;
-    LegState *leg = leg_fiber->state;
-    leg->joints[HIP].current = leg->joints[HIP].target = 1000;
-    leg->joints[KNEE].current = leg->joints[KNEE].target = 1500;
-    leg->joints[ANKLE].current = leg->joints[ANKLE].target = 2000;
+    JointState *leg = leg_fiber->state;
+    leg[HIP].current = leg[HIP].target = 1000;
+    leg[KNEE].current = leg[KNEE].target = 1500;
+    leg[ANKLE].current = leg[ANKLE].target = 2000;
 
     assert_ptr_equal(leg_fiber, leg_fiber->handler(leg_fiber));
-    assert_uint_equal(1000, servoGetWidth(leg->joints[HIP].pin));
-    assert_uint_equal(1500, servoGetWidth(leg->joints[KNEE].pin));
-    assert_uint_equal(2000, servoGetWidth(leg->joints[ANKLE].pin));
+    assert_uint_equal(1000, servoGetWidth(leg[HIP].pin));
+    assert_uint_equal(1500, servoGetWidth(leg[KNEE].pin));
+    assert_uint_equal(2000, servoGetWidth(leg[ANKLE].pin));
 }
 
 /* moveLeg steps a joint before passing on its width. */
 static void test_move_leg_passes_on_stepped_position(void **state)
 {
     (void)state;
-    LegState *leg = leg_fiber->state;
-    leg->joints[HIP].target = MINUS90_uS;
+    JointState *leg = leg_fiber->state;
+    leg[HIP].target = MINUS90_uS;
     host_time_us = T0 + PERIOD_NORMAL;
     leg_fiber->handler(leg_fiber);
-    assert_uint_equal(CENTER_POINT_uS - 1, leg->joints[HIP].current);
-    assert_uint_equal(CENTER_POINT_uS - 1, servoGetWidth(leg->joints[HIP].pin));
+    assert_uint_equal(CENTER_POINT_uS - 1, leg[HIP].current);
+    assert_uint_equal(CENTER_POINT_uS - 1, servoGetWidth(leg[HIP].pin));
 }
 
 #define leg_test(f) cmocka_unit_test_setup_teardown(f, set_up_leg, tear_down_leg)
