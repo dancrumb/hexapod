@@ -24,7 +24,7 @@ static const uint16_t CENTER_POINT_uS = 1500; // this is our 0°
 static const uint16_t PLUS90_uS = 2500;
 
 /**
- * The joints on a leg, used to index LegState.joints
+ * The joints on a leg, used to index Legs[legNumber]
  */
 typedef enum JointId
 {
@@ -47,6 +47,13 @@ typedef enum JointSpeed
     JOINT_SPEED_COUNT
 } JointSpeed;
 
+typedef struct ServoCalibration
+{
+    uint16_t minus90_uS;
+    uint16_t center_uS;
+    uint16_t plus90_uS;
+} ServoCalibration;
+
 typedef struct JointState
 {
     /**
@@ -62,6 +69,10 @@ typedef struct JointState
      */
     uint16_t target;
     /**
+     * The calibration for this joint's servo
+     */
+    ServoCalibration calibration;
+    /**
      * How fast the joint moves towards its target
      */
     JointSpeed speed;
@@ -72,17 +83,7 @@ typedef struct JointState
     absolute_time_t lastStep;
 } JointState;
 
-typedef struct LegState
-{
-    /**
-     * Which leg this state refers to
-     */
-    uint8_t legNumber;
-    /**
-     * The leg's joints, indexed by JointId
-     */
-    JointState joints[JOINT_COUNT];
-} LegState;
+typedef JointState Legs[6][JOINT_COUNT];
 
 /**
  * Maps a joint angle in radians (-π/2 to π/2) linearly to a servo pulse
@@ -124,6 +125,6 @@ Fiber *getLegFiber(uint8_t legNumber);
 /**
  * One state per leg, defined in move_leg.c. getLegFiber() sets each one up.
  */
-extern LegState legs[6];
+extern Legs legs;
 
 #endif

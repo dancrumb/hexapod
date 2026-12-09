@@ -3,3 +3,6 @@ build
 build-host
 *.vcd
 .vscode/c_cpp_properties.json
+schematic/~hexapod.kicad_pro.lck
+schematic/.history
+schematic/~hexapod.kicad_sch.lck

@@ -28,7 +28,7 @@ uint16_t mapAngleToPulseWidth(double angle)
     return (uint16_t)lround(MINUS90_uS + (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE) * (PLUS90_uS - MINUS90_uS));
 }
 
-LegState legs[6];
+Legs legs;
 
 /**
  * How long each speed takes to sweep the full 180°, in µs.
@@ -90,13 +90,13 @@ void stepJoint(JointState *joint, const absolute_time_t now)
 Fiber *moveLeg(Fiber *fiber)
 {
     hard_assert(fiber->state != NULL);
-    LegState *leg = fiber->state;
+    JointState *leg = fiber->state;
     const absolute_time_t now = get_absolute_time();
 
     for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
-        stepJoint(&leg->joints[joint], now);
-        servoSetWidth(leg->joints[joint].pin, leg->joints[joint].current);
+        stepJoint(&leg[joint], now);
+        servoSetWidth(leg[joint].pin, leg[joint].current);
     }
 
     return fiber;
@@ -106,7 +106,7 @@ Fiber *getLegFiber(const uint8_t legNumber)
 {
     hard_assert(legNumber <= 5);
 
-    LegState *leg = &legs[legNumber];
+    JointState *leg = legs[legNumber];
     const absolute_time_t now = get_absolute_time();
     const JointPins pins = LEG_PINS[legNumber];
     const uint8_t jointPins[JOINT_COUNT] = {
@@ -115,17 +115,22 @@ Fiber *getLegFiber(const uint8_t legNumber)
         [ANKLE] = pins.ankle,
     };
 
-    leg->legNumber = legNumber;
     for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
-        leg->joints[joint] = (JointState){
+        const ServoCalibration calibration = {
+            .minus90_uS = MINUS90_uS,
+            .center_uS = CENTER_POINT_uS,
+            .plus90_uS = PLUS90_uS,
+        };
+        leg[joint] = (JointState){
             .pin = jointPins[joint],
-            .current = CENTER_POINT_uS,
-            .target = CENTER_POINT_uS,
+            .current = calibration.center_uS,
+            .target = calibration.center_uS,
+            .calibration = calibration,
             .speed = SPEED_NORMAL,
             .lastStep = now,
         };
-        servoAttach(jointPins[joint], leg->joints[joint].current);
+        servoAttach(jointPins[joint], leg[joint].current);
     }
 
     return createFiber(moveLeg, leg);
