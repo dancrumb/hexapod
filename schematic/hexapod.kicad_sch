@@ -1246,6 +1246,26 @@
 			(embedded_fonts no)
 		)
 	)
+	(no_connect
+		(at 232.41 33.02)
+		(uuid "045bbad5-bf7d-4df5-99b2-9d054ea8af2a")
+	)
+	(no_connect
+		(at 204.47 50.8)
+		(uuid "61d3cbfb-2aad-4b17-a3ee-cbd3a0507e3d")
+	)
+	(no_connect
+		(at 250.19 78.74)
+		(uuid "78299cc0-ee90-4f28-954d-b8a6c8950600")
+	)
+	(no_connect
+		(at 250.19 93.98)
+		(uuid "906d49ba-0bdb-4ee6-a0fc-aafa8ea4da19")
+	)
+	(no_connect
+		(at 227.33 33.02)
+		(uuid "972f4e6b-90f2-4125-be56-884ee9d0ffa1")
+	)
 	(bus_entry
 		(at 165.1 85.09)
 		(size -2.54 2.54)
@@ -2378,7 +2398,7 @@
 		)
 		(uuid "1b666524-5603-42ed-ba71-75f5da071aa2")
 	)
-	(label "{H[5..0] K[5..0] A[5..0] 5V GND}"
+	(label "{LEGS}"
 		(at 270.51 80.01 0)
 		(effects
 			(font
