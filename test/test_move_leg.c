@@ -99,6 +99,24 @@ static void test_symmetric_about_midpoint(void **state)
     }
 }
 
+/* Angles the servos can't reach fail a hard_assert. */
+static void test_out_of_range_angles_are_rejected(void **state)
+{
+    (void)state;
+    expect_assert_failure(mapAngleToPulseWidth(M_PI_2 + 0.01));
+    expect_assert_failure(mapAngleToPulseWidth(-M_PI_2 - 0.01));
+    expect_assert_failure(mapAngleToPulseWidth(M_PI));
+    expect_assert_failure(mapAngleToPulseWidth(NAN));
+}
+
+/* ±π/2 worked out in float is a hair over M_PI_2, and still allowed. */
+static void test_float_rounded_90_is_allowed(void **state)
+{
+    (void)state;
+    assert_uint_equal(PLUS90_uS, mapAngleToPulseWidth((float)M_PI_2));
+    assert_uint_equal(MINUS90_uS, mapAngleToPulseWidth(-(float)M_PI_2));
+}
+
 /* A bigger angle never gives a shorter pulse. */
 static void test_increases_with_angle(void **state)
 {
@@ -388,6 +406,8 @@ int main(void)
         cmocka_unit_test(test_whole_microsecond_angles_are_exact),
         cmocka_unit_test(test_every_degree_is_within_1us),
         cmocka_unit_test(test_symmetric_about_midpoint),
+        cmocka_unit_test(test_out_of_range_angles_are_rejected),
+        cmocka_unit_test(test_float_rounded_90_is_allowed),
         cmocka_unit_test(test_increases_with_angle),
         cmocka_unit_test(test_step_waits_for_a_full_period),
         cmocka_unit_test(test_step_moves_1us_up_towards_target),

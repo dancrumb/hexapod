@@ -1,10 +1,13 @@
 #include <stdio.h>
+#include <stdlib.h>
+
 #include "pico/stdlib.h"
 #include "hardware/uart.h"
 #include "fiber_queue.h"
 #include "fibers/move_leg.h"
 #include "fibers/console.h"
 #include "servo_pulses.h"
+#include <math.h>
 
 #define BAUD_RATE 115200
 

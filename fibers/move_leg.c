@@ -11,8 +11,18 @@
 const double MIN_ANGLE = -M_PI_2;
 const double MAX_ANGLE = M_PI_2;
 
+/*
+ * How far past ±π/2 an angle may be and still count as in range: π/2 worked
+ * out in float can come out a hair over M_PI_2.
+ */
+static const double ANGLE_TOLERANCE = 1e-6;
+
 uint16_t mapAngleToPulseWidth(double angle)
 {
+    // The servos only turn ±90°. Fail here, rather than send a joint towards
+    // a width it can't reach. (A NaN angle fails this too.)
+    hard_assert(fabs(angle) <= MAX_ANGLE + ANGLE_TOLERANCE);
+
     // Round rather than truncate: an angle that should land exactly on a
     // whole µs can come out a hair under it in floating point.
     return (uint16_t)lround(MINUS90_uS + (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE) * (PLUS90_uS - MINUS90_uS));

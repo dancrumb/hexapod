@@ -11,8 +11,8 @@
 
 typedef struct JointAngles
 {
-    float knee;
-    float ankle;
+    double knee;
+    double ankle;
 } JointAngles;
 
 JointAngles *joints(float x, float y);

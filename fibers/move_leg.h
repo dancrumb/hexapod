@@ -88,6 +88,9 @@ typedef struct LegState
  * Maps a joint angle in radians (-π/2 to π/2) linearly to a servo pulse
  * width in µs (MINUS90_uS to PLUS90_uS), rounded to the nearest µs. 0 rad is
  * halfway between the two.
+ *
+ * An angle outside -π/2..π/2, beyond a tiny allowance for rounding, fails a
+ * hard_assert: the servos can't reach it.
  */
 uint16_t mapAngleToPulseWidth(double angle);
 
