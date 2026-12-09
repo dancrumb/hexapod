@@ -37,16 +37,16 @@ pico_sdk_init()
 
 add_executable(hexapod hexapod.c 
     pins.h
-    clamp.c
-    clamp.h
+    utils/clamp.c
+    utils/clamp.h
     joints.c
     joints.h
-    stack.c
-    stack.h
-    queue.c
-    queue.h
-    double-link-list.c
-    double-link-list.h
+    utils/stack.c
+    utils/stack.h
+    utils/queue.c
+    utils/queue.h
+    utils/double-link-list.c
+    utils/double-link-list.h
     fiber_queue.c
     fiber_queue.h
     fibers/move_leg.c

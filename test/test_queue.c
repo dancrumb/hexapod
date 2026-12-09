@@ -3,10 +3,10 @@
 
 #include <cmocka.h>
 
-#include "queue.h"
+#include "utils/queue.h"
 
 /*
- * Behaviour these tests assume (documented in queue.h / queue.c):
+ * Behaviour these tests assume (documented in utils/queue.h / utils/queue.c):
  *  - createQueue() returns a malloc'd, empty queue (head and tail NULL),
  *    which the caller releases with free().
  *  - The caller owns the nodes. enqueue() sets the node's next link to NULL,

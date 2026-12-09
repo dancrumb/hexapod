@@ -6,7 +6,7 @@
 #include "uart_dma.h"
 #include "pico/stdlib.h"
 #include "pico/stdio.h"
-#include "queue.h"
+#include "utils/queue.h"
 
 #define CONSOLE_MAX_SEND_ATTEMPTS 3
 

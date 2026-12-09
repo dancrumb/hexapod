@@ -3,7 +3,7 @@
 
 #include <cmocka.h>
 
-#include "double-link-list.h"
+#include "utils/double-link-list.h"
 
 /*
  * Behaviour these tests assume, where the header leaves it open:

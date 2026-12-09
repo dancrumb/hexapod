@@ -52,19 +52,19 @@ endfunction()
 
 add_host_test(test_joints test_joints.c joints.c)
 
-add_host_test(test_double_link_list test_double_link_list.c double-link-list.c)
+add_host_test(test_double_link_list test_double_link_list.c utils/double-link-list.c)
 
-add_host_test(test_fiber_queue test_fiber_queue.c fiber_queue.c double-link-list.c)
+add_host_test(test_fiber_queue test_fiber_queue.c fiber_queue.c utils/double-link-list.c)
 
-add_host_test(test_stack test_stack.c stack.c)
+add_host_test(test_stack test_stack.c utils/stack.c)
 
-add_host_test(test_queue test_queue.c queue.c)
+add_host_test(test_queue test_queue.c utils/queue.c)
 
-add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c double-link-list.c servo_pulses.c)
+add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c servo_pulses.c)
 
 add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c)
 
-add_host_test(test_clamp test_clamp.c clamp.c)
+add_host_test(test_clamp test_clamp.c utils/clamp.c)
 
 enable_testing()
 add_test(NAME joints COMMAND test_joints)

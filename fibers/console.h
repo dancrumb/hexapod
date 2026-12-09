@@ -1,7 +1,7 @@
 #ifndef CONSOLE_H
 #define CONSOLE_H
 #include "fiber_queue.h"
-#include "queue.h"
+#include "utils/queue.h"
 
 #define UART_ID uart0
 

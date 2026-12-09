@@ -3,7 +3,7 @@
 
 #include <cmocka.h>
 
-#include "stack.h"
+#include "utils/stack.h"
 
 /*
  * Behaviour these tests assume, where the header leaves it open:

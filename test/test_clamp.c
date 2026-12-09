@@ -3,7 +3,7 @@
 
 #include <cmocka.h>
 
-#include "clamp.h"
+#include "utils/clamp.h"
 
 /*
  * clamp16(min, max, val) and clamp8(min, max, val) return val limited to
