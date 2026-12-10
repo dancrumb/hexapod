@@ -19,8 +19,8 @@
 #define K3 12
 #define A3 13
 
-#define K4 18
-#define H4 19
+#define H4 18
+#define K4 19
 #define A4 20
 
 #define K5 21

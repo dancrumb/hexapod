@@ -718,7 +718,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 74.93) (xy 116.84 74.93)
+			(xy 111.76 74.93) (xy 115.57 74.93)
 		)
 		(stroke
 			(width 0)
@@ -738,7 +738,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 67.31) (xy 116.84 67.31)
+			(xy 111.76 67.31) (xy 115.57 67.31)
 		)
 		(stroke
 			(width 0)
@@ -757,7 +757,7 @@
 		(uuid "ffc30aab-4d4d-4fe4-9391-ba723fdd1571")
 	)
 	(label "LEG_GND"
-		(at 116.84 67.31 0)
+		(at 115.57 67.31 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -777,7 +777,7 @@
 		(uuid "2c2fd034-bf29-4b34-968f-39548ff45120")
 	)
 	(label "LEG_GND"
-		(at 116.84 74.93 0)
+		(at 115.57 74.93 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -807,7 +807,7 @@
 		(uuid "6392b05b-ca1c-42be-96c8-97a34ffefd86")
 	)
 	(label ""
-		(at 116.84 82.55 0)
+		(at 115.57 82.55 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -837,7 +837,7 @@
 		(uuid "9059d6a3-c220-4e88-a627-ed9990e1a2c7")
 	)
 	(label "LEG_GND"
-		(at 116.84 82.55 0)
+		(at 115.57 82.55 0)
 		(effects
 			(font
 				(size 1.27 1.27)

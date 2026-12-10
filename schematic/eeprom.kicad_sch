@@ -145,7 +145,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Memory_EEPROM:24LC00"
+		(symbol "Memory_EEPROM:24LC02"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -161,7 +161,7 @@
 					)
 				)
 			)
-			(property "Value" "24LC00"
+			(property "Value" "24LC02"
 				(at 1.27 6.35 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -183,7 +183,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21178G.pdf"
+			(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21709c.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -194,7 +194,7 @@
 					)
 				)
 			)
-			(property "Description" "I2C Serial EEPROM, 128 Bits, DIP-8/SOIC-8/TSSOP-8/DFN-8"
+			(property "Description" "I2C Serial EEPROM, 2Kb, DIP-8/SOIC-8/TSSOP-8/DFN-8"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -227,7 +227,7 @@
 					)
 				)
 			)
-			(symbol "24LC00_1_1"
+			(symbol "24LC02_1_1"
 				(rectangle
 					(start -7.62 5.08)
 					(end 7.62 -5.08)
@@ -674,7 +674,7 @@
 		)
 		(uuid "294355f2-6a30-44c5-a0d7-26de0d753b72")
 	)
-	(hierarchical_label "S_5V"
+	(hierarchical_label "S_3V3"
 		(shape input)
 		(at 144.78 106.68 270)
 		(effects
@@ -790,7 +790,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Memory_EEPROM:24LC00")
+		(lib_id "Memory_EEPROM:24LC02")
 		(at 144.78 85.09 180)
 		(unit 1)
 		(body_style 1)
@@ -834,7 +834,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21178G.pdf"
+		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21709c.pdf"
 			(at 144.78 85.09 0)
 			(hide yes)
 			(show_name no)
@@ -845,7 +845,7 @@
 				)
 			)
 		)
-		(property "Description" "I2C Serial EEPROM, 128 Bits, DIP-8/SOIC-8/TSSOP-8/DFN-8"
+		(property "Description" "I2C Serial EEPROM, 2Kb, DIP-8/SOIC-8/TSSOP-8/DFN-8"
 			(at 144.78 85.09 0)
 			(hide yes)
 			(show_name no)
