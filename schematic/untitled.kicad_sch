@@ -648,17 +648,7 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 88.9) (xy 132.08 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0065adcf-d7ea-4859-bc77-056d01e5aaaf")
-	)
-	(wire
-		(pts
-			(xy 134.62 72.39) (xy 111.76 72.39)
+			(xy 129.54 72.39) (xy 111.76 72.39)
 		)
 		(stroke
 			(width 0)
@@ -678,13 +668,23 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 87.63) (xy 111.76 87.63)
+			(xy 129.54 87.63) (xy 111.76 87.63)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "3b11054d-03ee-4ee7-aac5-7540f2ff6323")
+	)
+	(wire
+		(pts
+			(xy 113.03 77.47) (xy 111.76 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3f9c2330-c197-4da1-a122-80904de712da")
 	)
 	(wire
 		(pts
@@ -698,16 +698,6 @@
 	)
 	(wire
 		(pts
-			(xy 133.35 81.28) (xy 127 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "734fa0df-9e4e-401f-91ca-00ff4cbd6d89")
-	)
-	(wire
-		(pts
 			(xy 114.3 58.42) (xy 119.38 58.42)
 		)
 		(stroke
@@ -718,23 +708,13 @@
 	)
 	(wire
 		(pts
-			(xy 133.35 81.28) (xy 133.35 80.01)
+			(xy 113.03 85.09) (xy 111.76 85.09)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "8cd7629b-ab83-4661-9592-092bc42137ea")
-	)
-	(wire
-		(pts
-			(xy 134.62 73.66) (xy 134.62 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c8798c30-13aa-4da7-81c3-daf65cb880cb")
+		(uuid "b6dcef49-f20c-41fb-b738-30eb99bf6651")
 	)
 	(wire
 		(pts
@@ -748,23 +728,13 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 73.66) (xy 127 73.66)
+			(xy 113.03 69.85) (xy 111.76 69.85)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f1050975-c28c-49c5-b774-80cc72f54a0b")
-	)
-	(wire
-		(pts
-			(xy 132.08 88.9) (xy 127 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f7fd51d8-6738-42ae-837d-add0655f42e6")
+		(uuid "f83041e6-238a-4710-abad-83bdd95608d2")
 	)
 	(wire
 		(pts
@@ -778,7 +748,7 @@
 	)
 	(wire
 		(pts
-			(xy 133.35 80.01) (xy 111.76 80.01)
+			(xy 129.54 80.01) (xy 111.76 80.01)
 		)
 		(stroke
 			(width 0)
@@ -786,7 +756,7 @@
 		)
 		(uuid "ffc30aab-4d4d-4fe4-9391-ba723fdd1571")
 	)
-	(label "GND"
+	(label "LEG_GND"
 		(at 116.84 67.31 0)
 		(effects
 			(font
@@ -796,7 +766,17 @@
 		)
 		(uuid "03cd6639-989b-4afc-b6f5-9ea6f985ff89")
 	)
-	(label "GND"
+	(label "K"
+		(at 113.03 80.01 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2c2fd034-bf29-4b34-968f-39548ff45120")
+	)
+	(label "LEG_GND"
 		(at 116.84 74.93 0)
 		(effects
 			(font
@@ -806,7 +786,7 @@
 		)
 		(uuid "55f2c35d-d33b-4966-aa3c-d34fdebd0443")
 	)
-	(label "GND"
+	(label "LEG_GND"
 		(at 114.3 55.88 180)
 		(effects
 			(font
@@ -816,7 +796,7 @@
 		)
 		(uuid "62a70d53-81ef-414b-93b2-c1e8d5a54327")
 	)
-	(label "5V"
+	(label "LEG_POW"
 		(at 114.3 58.42 180)
 		(effects
 			(font
@@ -836,8 +816,18 @@
 		)
 		(uuid "647c2ff4-7cfa-4501-8465-6ecaded0af1c")
 	)
-	(label "5V"
-		(at 111.76 77.47 0)
+	(label "A"
+		(at 113.03 87.63 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8b2f6995-2f58-4770-a797-bb22645058e9")
+	)
+	(label "LEG_POW"
+		(at 113.03 77.47 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -846,7 +836,7 @@
 		)
 		(uuid "9059d6a3-c220-4e88-a627-ed9990e1a2c7")
 	)
-	(label "GND"
+	(label "LEG_GND"
 		(at 116.84 82.55 0)
 		(effects
 			(font
@@ -856,8 +846,8 @@
 		)
 		(uuid "c43154ef-fab9-461a-980b-158c4eb25449")
 	)
-	(label "5V"
-		(at 111.76 69.85 0)
+	(label "LEG_POW"
+		(at 113.03 69.85 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -866,8 +856,18 @@
 		)
 		(uuid "d382de10-d097-496c-8636-0854b692eb35")
 	)
-	(label "5V"
-		(at 111.76 85.09 0)
+	(label "H"
+		(at 113.03 72.39 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d448892d-4b8e-40bc-a024-80108fd801a6")
+	)
+	(label "LEG_POW"
+		(at 113.03 85.09 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -876,7 +876,7 @@
 		)
 		(uuid "f075716e-fd50-4953-a511-f75e48d60825")
 	)
-	(hierarchical_label "5V"
+	(hierarchical_label "LEG_POW"
 		(shape input)
 		(at 119.38 58.42 0)
 		(effects
@@ -889,7 +889,7 @@
 	)
 	(hierarchical_label "ANKLE"
 		(shape input)
-		(at 127 86.36 180)
+		(at 129.54 85.09 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -900,7 +900,7 @@
 	)
 	(hierarchical_label "HIP"
 		(shape input)
-		(at 127 71.12 180)
+		(at 129.54 69.85 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -911,7 +911,7 @@
 	)
 	(hierarchical_label "KNEE"
 		(shape input)
-		(at 127 78.74 180)
+		(at 129.54 77.47 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1054,7 +1054,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Pack03_SIP")
-		(at 132.08 78.74 270)
+		(at 134.62 77.47 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1065,7 +1065,7 @@
 		(fields_autoplaced yes)
 		(uuid "bd630dd6-aacd-4238-a05a-97ffa92591be")
 		(property "Reference" "RN1"
-			(at 138.43 78.7399 90)
+			(at 140.97 77.4699 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1076,7 +1076,7 @@
 			)
 		)
 		(property "Value" "220R"
-			(at 138.43 81.2799 90)
+			(at 140.97 80.0099 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1087,7 +1087,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Array_SIP6"
-			(at 132.08 93.345 90)
+			(at 134.62 92.075 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1098,7 +1098,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
-			(at 132.08 78.74 0)
+			(at 134.62 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1109,7 +1109,7 @@
 			)
 		)
 		(property "Description" "3 resistor network, parallel topology, SIP package"
-			(at 132.08 78.74 0)
+			(at 134.62 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

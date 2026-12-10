@@ -463,13 +463,13 @@
       "missing_input_pin": "warning",
       "missing_power_pin": "error",
       "missing_unit": "warning",
-      "multiple_net_names": "warning",
+      "multiple_net_names": "ignore",
       "net_not_bus_member": "warning",
       "no_connect_connected": "warning",
       "no_connect_dangling": "warning",
       "pin_not_connected": "error",
       "pin_not_driven": "error",
-      "pin_to_pin": "warning",
+      "pin_to_pin": "error",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
       "same_local_global_power": "warning",
@@ -643,12 +643,16 @@
       "sort_field": "Reference"
     },
     "bus_aliases": {
+      "I2C": [
+        "SDA",
+        "SCL"
+      ],
       "LEGS": [
         "H[5..0]",
         "K[5..0]",
         "A[5..0]",
-        "5V",
-        "GND"
+        "LEG_POW",
+        "LEG_GND"
       ]
     },
     "connection_grid_size": 50.0,
@@ -691,7 +695,7 @@
         "uuid": "ac138a5d-6ad4-4cf9-8418-76adf6acb825"
       }
     ],
-    "used_designators": "#PWR1-3,A1,C1-6,D1-3,J1-9,L1-4,LED2,R1-31,RN1-12,U1-2",
+    "used_designators": "#FLG1-3,#PWR1-4,A1,C1-6,D1-3,J1-9,L1-4,LED2,R1-31,RN1-12,SW1,U1-3",
     "variants": []
   },
   "sheets": [
@@ -726,6 +730,10 @@
     [
       "fcdfaf4d-3941-48e2-8237-58e555519bcf",
       "Leg5"
+    ],
+    [
+      "8f1737e6-75e1-40ec-94b4-d6f1dc15bb6b",
+      "EEPROM"
     ]
   ],
   "text_variables": {},
