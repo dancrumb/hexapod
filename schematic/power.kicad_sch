@@ -1327,12 +1327,6 @@
 		(uuid "62d54e42-bedf-4529-9505-94a518d58a60")
 	)
 	(junction
-		(at 137.16 76.2)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6c613e02-086e-46c1-a537-457779f24739")
-	)
-	(junction
 		(at 129.54 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1375,6 +1369,12 @@
 		(uuid "c47ade81-78a5-4b45-a74d-1223a5441bc6")
 	)
 	(junction
+		(at 135.89 76.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cacfa4d3-77f3-4652-b2e8-752f949a4434")
+	)
+	(junction
 		(at 49.53 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1391,6 +1391,16 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "fa4fc323-0b18-4d86-a776-d26c58ef1132")
+	)
+	(wire
+		(pts
+			(xy 135.89 76.2) (xy 142.24 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0538387b-3e14-4fec-9b7e-a8ad508f7a95")
 	)
 	(wire
 		(pts
@@ -1491,16 +1501,6 @@
 			(type default)
 		)
 		(uuid "41b8ab2b-ed95-498d-9bc2-cf386e714dfb")
-	)
-	(wire
-		(pts
-			(xy 137.16 76.2) (xy 142.24 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4b8d7e5a-48a8-4095-ac41-c088d18872ba")
 	)
 	(wire
 		(pts
@@ -1724,7 +1724,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 76.2) (xy 137.16 76.2)
+			(xy 129.54 76.2) (xy 135.89 76.2)
 		)
 		(stroke
 			(width 0)
@@ -2847,6 +2847,84 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 135.89 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "af896c39-1441-47e2-bc80-21471a264013")
+		(property "Reference" "#PWR02"
+			(at 135.89 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 135.89 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 135.89 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 135.89 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 135.89 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "58149d6b-f225-4352-a8a1-4885462dceca")
+		)
+		(instances
+			(project "hexapod"
+				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
+					(reference "#PWR02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_US")
 		(at 118.11 66.04 0)
 		(unit 1)
@@ -2923,84 +3001,6 @@
 			(project "hexapod"
 				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
 					(reference "C6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 137.16 76.2 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "cb22239c-abfa-4f7d-887a-d61b8f018267")
-		(property "Reference" "#FLG02"
-			(at 137.16 78.105 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 137.16 81.28 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 137.16 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 137.16 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 137.16 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "60d65d99-ca60-44f0-9242-43d67537dd04")
-		)
-		(instances
-			(project "hexapod"
-				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
-					(reference "#FLG02")
 					(unit 1)
 				)
 			)

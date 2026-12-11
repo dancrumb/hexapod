@@ -263,12 +263,7 @@
     "equivalence_files": []
   },
   "erc": {
-    "erc_exclusions": [
-      [
-        "lib_symbol_mismatch|2273300|711200|65d4c071-bcec-4c9f-921a-4ed0e1b0acd1|00000000-0000-0000-0000-000000000000|||",
-        ""
-      ]
-    ],
+    "erc_exclusions": [],
     "meta": {
       "version": 0
     },
@@ -481,7 +476,7 @@
       "similar_label_and_power": "warning",
       "similar_labels": "warning",
       "similar_power": "warning",
-      "simulation_model_issue": "ignore",
+      "simulation_model_issue": "warning",
       "single_global_label": "ignore",
       "stacked_pin_name": "warning",
       "unannotated": "error",
@@ -658,6 +653,11 @@
         "A[5..0]",
         "LEG_POW",
         "LEG_GND"
+      ],
+      "SR": [
+        "SR_CLK",
+        "SR_DATA",
+        "SR_RCLK"
       ]
     },
     "connection_grid_size": 50.0,
@@ -700,7 +700,7 @@
         "uuid": "ac138a5d-6ad4-4cf9-8418-76adf6acb825"
       }
     ],
-    "used_designators": "#FLG1-3,#PWR1-4,A1,C1-6,D1-3,J1-9,L1-4,LED2,R1-31,RN1-12,SW1,U1-3",
+    "used_designators": "#FLG1-3,#PWR1-4,A1,C1-6,D1-3,J1-9,L1-4,LED2,R1-31,RN1-12,SW1,U1-6",
     "variants": []
   },
   "sheets": [
@@ -739,6 +739,10 @@
     [
       "8f1737e6-75e1-40ec-94b4-d6f1dc15bb6b",
       "EEPROM"
+    ],
+    [
+      "a01e46c6-35c3-4db8-906c-adeb388b4579",
+      "Shift Register"
     ]
   ],
   "text_variables": {},

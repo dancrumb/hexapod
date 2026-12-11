@@ -688,13 +688,13 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 82.55) (xy 116.84 82.55)
+			(xy 111.76 82.55) (xy 115.57 82.55)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "73225e3d-709b-4cbd-9c74-3f0fa83a59a9")
+		(uuid "751f4b60-02a5-4f75-ab59-33f7c227c4de")
 	)
 	(wire
 		(pts
@@ -844,7 +844,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c43154ef-fab9-461a-980b-158c4eb25449")
+		(uuid "a08b0d81-860e-4202-8ffb-1e2e90de4168")
 	)
 	(label "LEG_POW"
 		(at 113.03 69.85 0)
