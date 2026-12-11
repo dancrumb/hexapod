@@ -633,16 +633,6 @@
 		)
 		(uuid "ec4088cf-1ac2-4ac3-8d2e-e540d6d8bc3c")
 	)
-	(label "{I2C}"
-		(at 120.65 95.25 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "5e9faac1-d2c8-456d-aa43-d49a0651ad15")
-	)
 	(label "SCL"
 		(at 127 85.09 0)
 		(effects
