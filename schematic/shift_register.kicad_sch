@@ -5,7 +5,7 @@
 	(uuid "6d0a4626-aad2-497f-9287-b4d5bf3284c6")
 	(paper "A4")
 	(lib_symbols
-		(symbol "74xx:74HC595"
+		(symbol "74xx:74HCT595"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -21,7 +21,7 @@
 					)
 				)
 			)
-			(property "Value" "74HC595"
+			(property "Value" "74HCT595"
 				(at -7.62 -16.51 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -42,7 +42,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74hc595.pdf"
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -64,7 +64,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "HCMOS SR 3State"
+			(property "ki_keywords" "HCTMOS SR 3State"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -86,7 +86,7 @@
 					)
 				)
 			)
-			(symbol "74HC595_1_0"
+			(symbol "74HCT595_1_0"
 				(pin tri_state line
 					(at 10.16 7.62 180)
 					(length 2.54)
@@ -376,7 +376,7 @@
 					)
 				)
 			)
-			(symbol "74HC595_1_1"
+			(symbol "74HCT595_1_1"
 				(rectangle
 					(start -7.62 12.7)
 					(end 7.62 -15.24)
@@ -1908,7 +1908,7 @@
 		(uuid "f92a8e30-a61b-4dbd-b223-3c49a41642ae")
 	)
 	(symbol
-		(lib_id "74xx:74HC595")
+		(lib_id "74xx:74HCT595")
 		(at 134.62 63.5 0)
 		(unit 1)
 		(body_style 1)
@@ -1929,7 +1929,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74HC595"
+		(property "Value" "74HCT595"
 			(at 136.7633 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -1952,7 +1952,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74hc595.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf"
 			(at 134.62 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -2032,7 +2032,7 @@
 		)
 	)
 	(symbol
-		(lib_id "74xx:74HC595")
+		(lib_id "74xx:74HCT595")
 		(at 134.62 102.87 0)
 		(unit 1)
 		(body_style 1)
@@ -2053,7 +2053,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74HC595"
+		(property "Value" "74HCT595"
 			(at 136.7633 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -2076,7 +2076,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74hc595.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf"
 			(at 134.62 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -2156,7 +2156,7 @@
 		)
 	)
 	(symbol
-		(lib_id "74xx:74HC595")
+		(lib_id "74xx:74HCT595")
 		(at 134.62 142.24 0)
 		(unit 1)
 		(body_style 1)
@@ -2177,7 +2177,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74HC595"
+		(property "Value" "74HCT595"
 			(at 136.7633 127 0)
 			(hide yes)
 			(show_name no)
@@ -2200,7 +2200,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74hc595.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf"
 			(at 134.62 142.24 0)
 			(hide yes)
 			(show_name no)
