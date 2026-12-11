@@ -427,6 +427,146 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "MCU_Module:RaspberryPi_Pico"
 			(pin_names
 				(offset 0.762)
@@ -1626,6 +1766,12 @@
 			(embedded_fonts no)
 		)
 	)
+	(junction
+		(at 53.34 139.7)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "108eceb8-45b9-46b2-af52-4823cf74e0e7")
+	)
 	(no_connect
 		(at 250.19 66.04)
 		(uuid "0cbe818a-3389-4c9d-8d97-09ca80ac31c3")
@@ -1689,10 +1835,6 @@
 	(no_connect
 		(at 204.47 50.8)
 		(uuid "a57d5312-39df-4672-aaa2-f2098eb6cbe2")
-	)
-	(no_connect
-		(at 204.47 71.12)
-		(uuid "acd7ad90-886a-444e-9d51-c90c7c25ffa6")
 	)
 	(no_connect
 		(at 204.47 58.42)
@@ -1894,6 +2036,15 @@
 			(type default)
 		)
 		(uuid "56cd7368-1b9d-44d9-adf9-28bd07a83544")
+	)
+	(bus_entry
+		(at 44.45 142.24)
+		(size 2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a3bdbfc-13e0-40fb-907b-d6f3c4c4e812")
 	)
 	(bus_entry
 		(at 114.3 154.94)
@@ -2130,6 +2281,15 @@
 		(uuid "aecc648a-c1cd-487e-84ea-2000e6c77d72")
 	)
 	(bus_entry
+		(at 190.5 68.58)
+		(size 2.54 2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1072115-1764-4fdb-b1ba-509e3cbc5d63")
+	)
+	(bus_entry
 		(at 44.45 134.62)
 		(size 2.54 -2.54)
 		(stroke
@@ -2342,15 +2502,15 @@
 		)
 		(uuid "10fb04b9-dc35-4f34-9afe-d9335b2619dd")
 	)
-	(bus
+	(wire
 		(pts
-			(xy 44.45 134.62) (xy 44.45 139.7)
+			(xy 53.34 139.7) (xy 62.23 139.7)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "15990966-e34c-4b8d-850d-bd8284373950")
+		(uuid "1652f6ec-d483-44f5-83d6-10474032b704")
 	)
 	(wire
 		(pts
@@ -2724,6 +2884,16 @@
 	)
 	(wire
 		(pts
+			(xy 193.04 71.12) (xy 204.47 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f82259b-0249-484f-bb07-1b70ec8c2321")
+	)
+	(wire
+		(pts
 			(xy 40.64 106.68) (xy 40.64 109.22)
 		)
 		(stroke
@@ -3042,6 +3212,26 @@
 		)
 		(uuid "c58473b6-4946-4630-aed3-1793196ed0a5")
 	)
+	(bus
+		(pts
+			(xy 44.45 134.62) (xy 44.45 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c687754a-1d4c-4e05-8761-17af2d1efaf0")
+	)
+	(wire
+		(pts
+			(xy 46.99 139.7) (xy 53.34 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c9d43e10-136f-4aee-9594-e4a890713551")
+	)
 	(wire
 		(pts
 			(xy 95.25 154.94) (xy 111.76 154.94)
@@ -3091,6 +3281,16 @@
 			(type default)
 		)
 		(uuid "cffe0748-87aa-4cbb-908f-a87c2b7553c3")
+	)
+	(wire
+		(pts
+			(xy 53.34 143.51) (xy 53.34 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d1870065-0c26-4b82-9c80-ccd000def6b0")
 	)
 	(wire
 		(pts
@@ -3144,7 +3344,7 @@
 	)
 	(bus
 		(pts
-			(xy 190.5 60.96) (xy 190.5 66.04)
+			(xy 190.5 60.96) (xy 190.5 71.12)
 		)
 		(stroke
 			(width 0)
@@ -3421,6 +3621,16 @@
 			(justify left bottom)
 		)
 		(uuid "34e13f0c-5397-4002-b923-f6681af5d6a0")
+	)
+	(label "SR_~{OE}"
+		(at 195.58 71.12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3844a4e6-4300-4d9a-9171-19121d126d44")
 	)
 	(label "SR_DATA"
 		(at 49.53 137.16 0)
@@ -3862,6 +4072,16 @@
 		)
 		(uuid "d4e89fce-e408-4f66-8962-98dddcc6f010")
 	)
+	(label "SR_~{OE}"
+		(at 49.53 139.7 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d7bb4f7b-6d9e-46b2-ae47-abbd92d88d7e")
+	)
 	(label "A3"
 		(at 152.4 118.11 0)
 		(effects
@@ -4250,6 +4470,30 @@
 			)
 		)
 	)
+	(global_label "5V"
+		(shape input)
+		(at 53.34 151.13 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b2104cfc-a4a5-4a85-b67d-52086df4954c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 53.34 156.4133 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "GND"
 		(shape input)
 		(at 44.45 109.22 0)
@@ -4439,6 +4683,88 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 53.34 147.32 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "30cdbe95-cbcd-4cf0-89e7-3b2669a2fd32")
+		(property "Reference" "R1"
+			(at 55.88 146.0499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 55.88 148.5899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 51.562 147.32 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 53.34 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b88416cc-fda1-4b54-8057-085c85a90ade")
+		)
+		(pin "2"
+			(uuid "73ee7205-7bfb-4b64-bbc8-1e61f6cb712d")
+		)
+		(instances
+			(project "hexapod"
+				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825"
+					(reference "R1")
+					(unit 1)
+				)
 			)
 		)
 	)
@@ -5771,6 +6097,16 @@
 		(pin "SRDATA" input
 			(at 62.23 137.16 180)
 			(uuid "72835fc7-71ac-4033-9832-b921a30580ad")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "~{OE}" input
+			(at 62.23 139.7 180)
+			(uuid "d4944a9d-5310-4abd-86fc-e0fc6d3dab92")
 			(effects
 				(font
 					(size 1.27 1.27)
