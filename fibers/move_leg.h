@@ -5,7 +5,6 @@
 
 #include "pico/time.h"
 #include "fiber_queue.h"
-#include "pins.h"
 
 /**
  * We're using SG90 servos:
@@ -24,7 +23,9 @@ static const uint16_t CENTER_POINT_uS = 1500; // this is our 0°
 static const uint16_t PLUS90_uS = 2500;
 
 /**
- * The joints on a leg, used to index LegState.joints
+ * The joints on a leg, used to index Legs[legNumber]. The servos are wired
+ * to the shift register outputs in this order, so the order matters: see
+ * getLegFiber().
  */
 typedef enum JointId
 {
@@ -47,10 +48,17 @@ typedef enum JointSpeed
     JOINT_SPEED_COUNT
 } JointSpeed;
 
+typedef struct ServoCalibration
+{
+    uint16_t minus90_uS;
+    uint16_t center_uS;
+    uint16_t plus90_uS;
+} ServoCalibration;
+
 typedef struct JointState
 {
     /**
-     * The GPIO pin driving this joint's servo
+     * The shift register output (n for Qn) driving this joint's servo
      */
     uint8_t pin;
     /**
@@ -62,6 +70,10 @@ typedef struct JointState
      */
     uint16_t target;
     /**
+     * The calibration for this joint's servo
+     */
+    ServoCalibration calibration;
+    /**
      * How fast the joint moves towards its target
      */
     JointSpeed speed;
@@ -72,38 +84,38 @@ typedef struct JointState
     absolute_time_t lastStep;
 } JointState;
 
-typedef struct LegState
-{
-    /**
-     * Which leg this state refers to
-     */
-    uint8_t legNumber;
-    /**
-     * The leg's joints, indexed by JointId
-     */
-    JointState joints[JOINT_COUNT];
-} LegState;
+typedef JointState Legs[6][JOINT_COUNT];
 
 /**
- * Maps a joint angle in radians (-π/2 to π/2) linearly to a servo pulse
- * width in µs (MINUS90_uS to PLUS90_uS), rounded to the nearest µs. 0 rad is
- * halfway between the two.
+ * Maps a joint angle in radians (-π/2 to π/2) to a pulse width in µs for a
+ * servo with the given calibration, rounded to the nearest µs. 0 rad is the
+ * calibrated centre, and each half of the range is linear on its own: -π/2
+ * to 0 maps onto minus90_uS to center_uS, and 0 to π/2 onto center_uS to
+ * plus90_uS. So a servo whose centre isn't halfway between its ends, or
+ * whose widths fall as the angle rises, still gets the angle asked for.
  *
  * An angle outside -π/2..π/2, beyond a tiny allowance for rounding, fails a
  * hard_assert: the servos can't reach it.
  */
-uint16_t mapAngleToPulseWidth(double angle);
+uint16_t mapAngleToPulseWidth(const ServoCalibration *calibration, double angle);
 
 /**
- * Moves a joint 1 µs towards its target if a full step period for its speed
- * has passed since its last step. A joint already at its target doesn't
- * move, but its step clock restarts, so the first step towards a new target
- * comes one full period after the target is set.
+ * Moves a joint 1 µs towards its target if a full step period has passed
+ * since its last step. A joint already at its target doesn't move, but its
+ * step clock restarts, so the first step towards a new target comes one full
+ * period after the target is set.
+ *
+ * The period comes from the joint's speed and its calibration, so that each
+ * 90° half of its range, centre to end, takes half the speed's sweep time.
+ * A joint moves at the same angular speed whatever its calibration, and on
+ * either side of a centre that isn't halfway between its ends.
  *
  * At SPEED_FULL there's no stepping: the joint jumps straight to its target
  * and the servo moves there as fast as it can.
  *
- * Asserts that the joint's speed is a JointSpeed.
+ * Asserts that the joint's speed is a JointSpeed and, unless the joint is
+ * at its target or at SPEED_FULL, that its calibration has its ends either
+ * side of its centre.
  */
 void stepJoint(JointState *joint, absolute_time_t now);
 
@@ -116,14 +128,18 @@ Fiber *moveLeg(Fiber *fiber);
 
 /**
  * Sets up leg legNumber (0 to 5) with every joint centred and heading to -90°
- * at SPEED_NORMAL, attaches each joint's pin to the servo pulses at the
+ * at SPEED_NORMAL, attaches each joint's output to the servo pulses at the
  * centre position, and returns a fiber that moves it.
+ *
+ * Each leg's servos are on the next JOINT_COUNT shift register outputs, in
+ * JointId order: leg n's hip is on Q(3n), its knee on Q(3n+1) and its ankle
+ * on Q(3n+2).
  */
 Fiber *getLegFiber(uint8_t legNumber);
 
 /**
  * One state per leg, defined in move_leg.c. getLegFiber() sets each one up.
  */
-extern LegState legs[6];
+extern Legs legs;
 
 #endif

@@ -1,0 +1,69 @@
+;
+; Clocks 24-bit frames into three chained 74HCT595 shift registers, then
+; latches them onto the outputs.
+;
+; Pins:
+;   OUT base      = SR_DATA   (SER, pin 14 of the first '595)
+;   side-set bit0 = SR_CLOCK  (SRCLK, pin 11 of every '595)
+;   side-set bit1 = SR_RCLK   (RCLK, pin 12 of every '595)
+; so SR_RCLK must be the GPIO straight after SR_CLOCK.
+;
+; Each word written to the TX FIFO is one frame. The OSR shifts left and
+; autopulls after 24 bits, so a frame is the top 24 bits of the word, sent
+; MSB first: the first bit sent ends up on the last register's QH.
+;
+; Each SRCLK period is 2 PIO cycles: data changes while SRCLK is low and is
+; clocked in on the rising edge, so it has a whole cycle of setup and hold.
+; RCLK rises one cycle after the last SRCLK rising edge and stays high for
+; one cycle. With no frame queued the SM stalls on the OUT with both clocks
+; low, and the outputs hold the last frame.
+;
+
+.program shift_register
+.side_set 2
+
+.wrap_target
+    set x, 23           side 0b00   ; 24 bits per frame
+bitloop:
+    out pins, 1         side 0b00   ; SRCLK low: present the next bit (stalls here when idle)
+    jmp x-- bitloop     side 0b01   ; SRCLK high: the '595s shift it in
+    nop                 side 0b10   ; SRCLK low, RCLK high: latch the frame onto Q0..Q23
+.wrap
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+/**
+ * Sets the pins up for the state machine and starts it. clock_pin + 1 is the
+ * RCLK pin. srclk_hz is the SRCLK rate.
+ */
+static inline void shift_register_program_init(PIO pio, uint sm, uint offset,
+                                               uint data_pin, uint clock_pin,
+                                               uint32_t srclk_hz)
+{
+    pio_sm_config c = shift_register_program_get_default_config(offset);
+
+    sm_config_set_out_pins(&c, data_pin, 1);
+    sm_config_set_sideset_pins(&c, clock_pin);
+
+    // Shift left (MSB first), autopull at 24 bits
+    sm_config_set_out_shift(&c, false, true, 24);
+    // Nothing is read back, so give the TX side all 8 FIFO entries
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+
+    // Two PIO cycles per SRCLK period
+    sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / (2.0f * (float)srclk_hz));
+
+    // Drive all three pins low before handing them to the PIO, so the
+    // registers see no stray clock edges
+    const uint32_t pins = (1u << data_pin) | (3u << clock_pin);
+    pio_sm_set_pins_with_mask(pio, sm, 0, pins);
+    pio_sm_set_pindirs_with_mask(pio, sm, pins, pins);
+    pio_gpio_init(pio, data_pin);
+    pio_gpio_init(pio, clock_pin);
+    pio_gpio_init(pio, clock_pin + 1);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}

@@ -2,25 +2,31 @@
 
 #include "pico/stdlib.h"
 #include "pico/time.h"
-#include "hardware/gpio.h"
 #include "hardware/irq.h"
 #include "hardware/timer.h"
 
-/**
- * Pins that can be attached: the ones gpio_set_mask() can reach
- */
-#define PIN_COUNT 32
+#include "shift_register/shift_register.h"
 
 /**
- * Each attached pin's pulse width in µs (0 for pins not attached). The main
- * loop writes these; the alarm reads them at the start of each cycle.
+ * Outputs that can be attached: one per shift register output
  */
-static volatile uint16_t widths[PIN_COUNT];
+#define OUTPUT_COUNT SHIFT_REGISTER_BITS
 
 /**
- * The attached pins, one bit per pin
+ * Each attached output's pulse width in µs (0 for outputs not attached). The
+ * main loop writes these; the alarm reads them at the start of each cycle.
+ */
+static volatile uint16_t widths[OUTPUT_COUNT];
+
+/**
+ * The attached outputs, one bit per output
  */
 static volatile uint32_t attached;
+
+/**
+ * The outputs that are high: the last frame written to the shift registers
+ */
+static uint32_t high;
 
 /**
  * The claimed hardware alarm, or -1 when the pulses aren't running
@@ -33,12 +39,12 @@ static int alarmNum = -1;
 static uint64_t cycleStart;
 
 /**
- * The current cycle's pulse ends, earliest first: at ends[i], the pins in
+ * The current cycle's pulse ends, earliest first: at ends[i], the outputs in
  * endMasks[i] go low. nextEnd is the first that hasn't happened yet.
  * Only the alarm callback touches these once the pulses are running.
  */
-static uint64_t ends[PIN_COUNT];
-static uint32_t endMasks[PIN_COUNT];
+static uint64_t ends[OUTPUT_COUNT];
+static uint32_t endMasks[OUTPUT_COUNT];
 static int endCount;
 static int nextEnd;
 
@@ -47,54 +53,60 @@ static void checkWidth(uint16_t widthUs)
     hard_assert(widthUs >= SERVO_MIN_WIDTH_uS && widthUs <= SERVO_MAX_WIDTH_uS);
 }
 
-void servoAttach(uint8_t pin, uint16_t widthUs)
+/**
+ * Makes the outputs in mask high and the rest low
+ */
+static void __not_in_flash_func(setOutputs)(uint32_t mask)
 {
-    hard_assert(pin < PIN_COUNT);
-    checkWidth(widthUs);
-
-    // gpio_init() leaves the pin low
-    gpio_init(pin);
-    gpio_set_dir(pin, GPIO_OUT);
-
-    // Set the width before attaching, so the pin's first pulse has it
-    widths[pin] = widthUs;
-    attached |= 1u << pin;
+    high = mask;
+    shiftRegisterWrite(high);
 }
 
-void servoSetWidth(uint8_t pin, uint16_t widthUs)
+void servoAttach(uint8_t output, uint16_t widthUs)
 {
-    hard_assert(pin < PIN_COUNT);
-    hard_assert(attached & (1u << pin));
+    hard_assert(output < OUTPUT_COUNT);
     checkWidth(widthUs);
 
-    widths[pin] = widthUs;
+    // Set the width before attaching, so the output's first pulse has it.
+    // Unattached outputs are low, so it stays low until the next cycle.
+    widths[output] = widthUs;
+    attached |= 1u << output;
 }
 
-uint16_t servoGetWidth(uint8_t pin)
+void servoSetWidth(uint8_t output, uint16_t widthUs)
 {
-    hard_assert(pin < PIN_COUNT);
-    return widths[pin];
+    hard_assert(output < OUTPUT_COUNT);
+    hard_assert(attached & (1u << output));
+    checkWidth(widthUs);
+
+    widths[output] = widthUs;
+}
+
+uint16_t servoGetWidth(uint8_t output)
+{
+    hard_assert(output < OUTPUT_COUNT);
+    return widths[output];
 }
 
 /**
- * Starts a cycle's pulses: raises every attached pin and works out when each
- * goes low again. The widths are sorted before the pins go high, so the time
- * the sort takes isn't added to any pulse.
+ * Starts a cycle's pulses: raises every attached output and works out when
+ * each goes low again. The widths are sorted before the outputs go high, so
+ * the time the sort takes isn't added to any pulse.
  */
 static void __not_in_flash_func(beginPulses)(void)
 {
-    uint16_t sortedWidths[PIN_COUNT];
-    const uint32_t pins = attached;
+    uint16_t sortedWidths[OUTPUT_COUNT];
+    const uint32_t outputs = attached;
 
     endCount = 0;
-    for (unsigned int pin = 0; pin < PIN_COUNT; pin++)
+    for (unsigned int output = 0; output < OUTPUT_COUNT; output++)
     {
-        if (!(pins & (1u << pin)))
+        if (!(outputs & (1u << output)))
         {
             continue;
         }
 
-        const uint16_t width = widths[pin];
+        const uint16_t width = widths[output];
         int i = 0;
         while (i < endCount && sortedWidths[i] < width)
         {
@@ -103,7 +115,7 @@ static void __not_in_flash_func(beginPulses)(void)
 
         if (i < endCount && sortedWidths[i] == width)
         {
-            endMasks[i] |= 1u << pin;
+            endMasks[i] |= 1u << output;
             continue;
         }
 
@@ -113,11 +125,11 @@ static void __not_in_flash_func(beginPulses)(void)
             endMasks[j] = endMasks[j - 1];
         }
         sortedWidths[i] = width;
-        endMasks[i] = 1u << pin;
+        endMasks[i] = 1u << output;
         endCount++;
     }
 
-    gpio_set_mask(pins);
+    setOutputs(outputs);
     const uint64_t rise = time_us_64();
     for (int i = 0; i < endCount; i++)
     {
@@ -136,19 +148,31 @@ static void __not_in_flash_func(beginPulses)(void)
  */
 static void __not_in_flash_func(onAlarm)(uint alarm)
 {
+    // Outputs whose pulses are due to end. Every end that is due, or due
+    // before this frame could be latched, goes out in one frame. Any end
+    // after that comes once this frame has latched, so frames don't queue.
+    uint32_t ending = 0;
+
     for (;;)
     {
         const uint64_t now = time_us_64();
         uint64_t target;
 
+        if (nextEnd < endCount && ends[nextEnd] < now + SHIFT_REGISTER_FRAME_uS)
+        {
+            ending |= endMasks[nextEnd];
+            nextEnd++;
+            continue;
+        }
+
+        if (ending)
+        {
+            setOutputs(high & ~ending);
+            ending = 0;
+        }
+
         if (nextEnd < endCount)
         {
-            if (now >= ends[nextEnd])
-            {
-                gpio_clr_mask(endMasks[nextEnd]);
-                nextEnd++;
-                continue;
-            }
             target = ends[nextEnd];
         }
         else
@@ -198,11 +222,11 @@ void servoPulsesStop(void)
         alarmNum = -1;
     }
 
-    gpio_clr_mask(attached);
+    setOutputs(0);
     attached = 0;
-    for (int pin = 0; pin < PIN_COUNT; pin++)
+    for (int output = 0; output < OUTPUT_COUNT; output++)
     {
-        widths[pin] = 0;
+        widths[output] = 0;
     }
     endCount = 0;
     nextEnd = 0;

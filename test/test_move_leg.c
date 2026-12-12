@@ -5,149 +5,170 @@
 #include <cmocka.h>
 
 #include "pico/stdlib.h"
-#include "hardware/gpio.h"
 #include "fibers/move_leg.h"
 #include "servo_pulses.h"
 
 /*
- * mapAngleToPulseWidth() maps -π/2..π/2 rad linearly onto
- * MINUS90_uS..PLUS90_uS, so 0 rad is the midpoint of the two (which isn't
- * necessarily CENTER_POINT_uS). The result is rounded to a whole number of
- * µs, so an angle whose exact pulse width is fractional may come out up to
- * 0.5 µs off. The tests below allow 1 µs.
+ * mapAngleToPulseWidth() maps 0 rad onto the calibration's centre, and each
+ * half of -π/2..π/2 linearly onto the widths between the centre and that
+ * end. The result is rounded to a whole number of µs, so an angle whose
+ * exact pulse width is fractional may come out up to 0.5 µs off. The tests
+ * below allow 1 µs.
  *
- * The expected values below are worked out from MINUS90_uS and PLUS90_uS, so
- * the tests still hold if those are recalibrated.
+ * DEFAULT is the global calibration every joint starts with. UNEVEN has its
+ * centre off the midpoint of its ends, with a different number of µs per
+ * degree on each side. REVERSED is a servo whose widths fall as the angle
+ * rises.
  */
 #define DEG(d) ((d) * M_PI / 180.0)
 
-/* The pulse width for 0 rad: halfway between the ±90° widths. */
-#define MIDPOINT_uS ((MINUS90_uS + PLUS90_uS) / 2.0)
+static const ServoCalibration DEFAULT = {.minus90_uS = MINUS90_uS, .center_uS = CENTER_POINT_uS, .plus90_uS = PLUS90_uS};
+static const ServoCalibration UNEVEN = {.minus90_uS = 600, .center_uS = 1400, .plus90_uS = 2300};
+static const ServoCalibration REVERSED = {.minus90_uS = 2400, .center_uS = 1500, .plus90_uS = 600};
 
-/* How many µs one degree moves the pulse width. */
-#define US_PER_DEGREE ((PLUS90_uS - MINUS90_uS) / 180.0)
+static const ServoCalibration *const CALIBRATIONS[] = {&DEFAULT, &UNEVEN, &REVERSED};
+#define CALIBRATION_COUNT (sizeof(CALIBRATIONS) / sizeof(CALIBRATIONS[0]))
 
 /* The exact (unrounded) pulse width for an angle in degrees. */
-static double exact_pulse_width(int degrees)
+static double exact_pulse_width(const ServoCalibration *cal, double degrees)
 {
-    return MIDPOINT_uS + degrees * US_PER_DEGREE;
+    const double end = degrees < 0 ? cal->minus90_uS : cal->plus90_uS;
+    return cal->center_uS + fabs(degrees) / 90.0 * (end - cal->center_uS);
 }
 
-static void test_minus_90_is_minus90_us(void **state)
-{
-    (void)state;
-    assert_uint_equal(MINUS90_uS, mapAngleToPulseWidth(-M_PI_2));
-}
-
-static void test_zero_is_the_midpoint(void **state)
+/* -90°, 0° and +90° map exactly onto the calibration's three widths. */
+static void test_calibration_points_are_exact(void **state)
 {
     (void)state;
-    assert_double_equal(MIDPOINT_uS, mapAngleToPulseWidth(0.0), 1.0);
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
+    {
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        assert_uint_equal(cal->minus90_uS, mapAngleToPulseWidth(cal, -M_PI_2));
+        assert_uint_equal(cal->center_uS, mapAngleToPulseWidth(cal, 0.0));
+        assert_uint_equal(cal->plus90_uS, mapAngleToPulseWidth(cal, M_PI_2));
+    }
 }
 
-static void test_plus_90_is_plus90_us(void **state)
-{
-    (void)state;
-    assert_uint_equal(PLUS90_uS, mapAngleToPulseWidth(M_PI_2));
-}
-
-/* ±45° are halfway between the midpoint and each end. */
+/* ±45° are halfway between the centre and each end, even when the centre isn't the midpoint. */
 static void test_plus_and_minus_45(void **state)
 {
     (void)state;
-    assert_double_equal((MINUS90_uS + MIDPOINT_uS) / 2.0, mapAngleToPulseWidth(-M_PI_4), 1.0);
-    assert_double_equal((MIDPOINT_uS + PLUS90_uS) / 2.0, mapAngleToPulseWidth(M_PI_4), 1.0);
+    assert_double_equal(1000, mapAngleToPulseWidth(&UNEVEN, -M_PI_4), 1.0);
+    assert_double_equal(1850, mapAngleToPulseWidth(&UNEVEN, M_PI_4), 1.0);
+    assert_double_equal(1950, mapAngleToPulseWidth(&REVERSED, -M_PI_4), 1.0);
+    assert_double_equal(1050, mapAngleToPulseWidth(&REVERSED, M_PI_4), 1.0);
 }
 
 /* Angles that land on a whole number of µs must map exactly. */
 static void test_whole_microsecond_angles_are_exact(void **state)
 {
     (void)state;
-    int checked = 0;
-    for (int degrees = -90; degrees <= 90; degrees++)
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
     {
-        double exact = exact_pulse_width(degrees);
-        if (fabs(exact - round(exact)) < 1e-9)
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        int checked = 0;
+        for (int degrees = -90; degrees <= 90; degrees++)
         {
-            assert_uint_equal((uint16_t)round(exact), mapAngleToPulseWidth(DEG(degrees)));
-            checked++;
+            double exact = exact_pulse_width(cal, degrees);
+            if (fabs(exact - round(exact)) < 1e-9)
+            {
+                assert_uint_equal((uint16_t)round(exact), mapAngleToPulseWidth(cal, DEG(degrees)));
+                checked++;
+            }
         }
+        /* At least -90°, 0° and +90°, which are whole by definition. */
+        assert_true(checked >= 3);
     }
-    /* At least ±90°, which are whole by definition. */
-    assert_true(checked >= 2);
 }
 
-/* Every whole degree in range is within 1 µs of the exact linear value. */
+/* Every whole degree in range is within 1 µs of the exact value. */
 static void test_every_degree_is_within_1us(void **state)
 {
     (void)state;
-    for (int degrees = -90; degrees <= 90; degrees++)
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
     {
-        assert_double_equal(exact_pulse_width(degrees), mapAngleToPulseWidth(DEG(degrees)), 1.0);
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        for (int degrees = -90; degrees <= 90; degrees++)
+        {
+            assert_double_equal(exact_pulse_width(cal, degrees), mapAngleToPulseWidth(cal, DEG(degrees)), 1.0);
+        }
     }
 }
 
-/* Equal and opposite angles sit equally far either side of the midpoint (to within 1 µs). */
-static void test_symmetric_about_midpoint(void **state)
+/* With the default calibration, equal and opposite angles sit equally far either side of the centre. */
+static void test_default_is_symmetric_about_centre(void **state)
 {
     (void)state;
     for (int degrees = 1; degrees <= 90; degrees++)
     {
-        double above = mapAngleToPulseWidth(DEG(degrees)) - MIDPOINT_uS;
-        double below = MIDPOINT_uS - mapAngleToPulseWidth(DEG(-degrees));
+        double above = mapAngleToPulseWidth(&DEFAULT, DEG(degrees)) - CENTER_POINT_uS;
+        double below = CENTER_POINT_uS - mapAngleToPulseWidth(&DEFAULT, DEG(-degrees));
         assert_true(fabs(above - below) <= 1.0);
     }
 }
 
-/* Angles the servos can't reach fail a hard_assert. */
+/* Angles the servos can't reach fail a hard_assert, as does a missing calibration. */
 static void test_out_of_range_angles_are_rejected(void **state)
 {
     (void)state;
-    expect_assert_failure(mapAngleToPulseWidth(M_PI_2 + 0.01));
-    expect_assert_failure(mapAngleToPulseWidth(-M_PI_2 - 0.01));
-    expect_assert_failure(mapAngleToPulseWidth(M_PI));
-    expect_assert_failure(mapAngleToPulseWidth(NAN));
+    expect_assert_failure(mapAngleToPulseWidth(&DEFAULT, M_PI_2 + 0.01));
+    expect_assert_failure(mapAngleToPulseWidth(&DEFAULT, -M_PI_2 - 0.01));
+    expect_assert_failure(mapAngleToPulseWidth(&DEFAULT, M_PI));
+    expect_assert_failure(mapAngleToPulseWidth(&DEFAULT, NAN));
+    expect_assert_failure(mapAngleToPulseWidth(NULL, 0.0));
 }
 
 /* ±π/2 worked out in float is a hair over M_PI_2, and still allowed. */
 static void test_float_rounded_90_is_allowed(void **state)
 {
     (void)state;
-    assert_uint_equal(PLUS90_uS, mapAngleToPulseWidth((float)M_PI_2));
-    assert_uint_equal(MINUS90_uS, mapAngleToPulseWidth(-(float)M_PI_2));
+    assert_uint_equal(PLUS90_uS, mapAngleToPulseWidth(&DEFAULT, (float)M_PI_2));
+    assert_uint_equal(MINUS90_uS, mapAngleToPulseWidth(&DEFAULT, -(float)M_PI_2));
 }
 
-/* A bigger angle never gives a shorter pulse. */
-static void test_increases_with_angle(void **state)
+/* The width only ever moves one way as the angle rises: up, or down for a reversed servo. */
+static void test_monotonic_in_angle(void **state)
 {
     (void)state;
-    uint16_t previous = mapAngleToPulseWidth(-M_PI_2);
-    for (int i = 1; i <= 1800; i++)
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
     {
-        uint16_t current = mapAngleToPulseWidth(-M_PI_2 + i * (M_PI / 1800));
-        assert_true(current >= previous);
-        previous = current;
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        const int direction = cal->plus90_uS > cal->minus90_uS ? 1 : -1;
+        int previous = mapAngleToPulseWidth(cal, -M_PI_2);
+        for (int step = 1; step <= 1800; step++)
+        {
+            int current = mapAngleToPulseWidth(cal, -M_PI_2 + step * (M_PI / 1800));
+            assert_true((current - previous) * direction >= 0);
+            previous = current;
+        }
     }
 }
 
 /*
- * stepJoint() moves a joint 1 µs towards its target once a full period for
- * its speed has passed since lastStep. The periods, in µs, are each speed's
- * time for the full range (MINUS90_uS to PLUS90_uS) divided by the range,
- * rounded to the nearest µs.
+ * stepJoint() moves a joint 1 µs towards its target once a full period has
+ * passed since lastStep. Each half of a joint's range (centre to end) is
+ * 90°, so the period is half the speed's 180° sweep time divided by the µs
+ * in that half, rounded to the nearest µs. PERIOD_* are for the DEFAULT
+ * calibration, whose halves are both 1000 µs.
  */
-#define RANGE_uS (PLUS90_uS - MINUS90_uS)
-#define PERIOD_FOR(sweep_us) (((sweep_us) + RANGE_uS / 2) / RANGE_uS)
-#define PERIOD_SLOW PERIOD_FOR(8000000)
-#define PERIOD_NORMAL PERIOD_FOR(4000000)
-#define PERIOD_FAST PERIOD_FOR(2000000)
+#define PERIOD_FOR(sweep_us, half_us) (((sweep_us) / 2 + (half_us) / 2) / (half_us))
+#define DEFAULT_HALF_uS (CENTER_POINT_uS - MINUS90_uS)
+#define PERIOD_SLOW PERIOD_FOR(8000000, DEFAULT_HALF_uS)
+#define PERIOD_NORMAL PERIOD_FOR(4000000, DEFAULT_HALF_uS)
+#define PERIOD_FAST PERIOD_FOR(2000000, DEFAULT_HALF_uS)
 
 /* An arbitrary time for the joint's last step. */
 #define T0 1000000
 
+static JointState calibrated_joint(const ServoCalibration *cal, uint16_t current, uint16_t target, JointSpeed speed)
+{
+    return (JointState){
+        .pin = 7, .current = current, .target = target, .calibration = *cal, .speed = speed, .lastStep = T0};
+}
+
 static JointState joint(uint16_t current, uint16_t target, JointSpeed speed)
 {
-    return (JointState){.pin = 7, .current = current, .target = target, .speed = speed, .lastStep = T0};
+    return calibrated_joint(&DEFAULT, current, target, speed);
 }
 
 static void test_step_waits_for_a_full_period(void **state)
@@ -202,26 +223,93 @@ static void test_step_period_depends_on_speed(void **state)
     assert_uint_equal(1501, j.current);
 }
 
-/* Returns how long, in µs, a joint takes to sweep the full 180° at the given speed. */
-static absolute_time_t sweep_time(JointSpeed speed, absolute_time_t period)
+/*
+ * Returns how long, in µs, a joint with the given calibration takes to move
+ * from one width to another, calling stepJoint() every µs
+ */
+static int64_t move_time(const ServoCalibration *cal, uint16_t from, uint16_t to, JointSpeed speed)
 {
-    JointState j = joint(MINUS90_uS, PLUS90_uS, speed);
+    JointState j = calibrated_joint(cal, from, to, speed);
     absolute_time_t now = T0;
     while (j.current != j.target)
     {
-        now += period;
+        now++;
         stepJoint(&j, now);
     }
-    return now - T0;
+    return (int64_t)(now - T0);
 }
 
-/* The full 180° (MINUS90_uS to PLUS90_uS) takes 8 s, 4 s or 2 s, to within 1 ms. */
+/* The full 180° takes 8 s, 4 s or 2 s, to within 1 ms, whatever the calibration. */
 static void test_sweep_times(void **state)
 {
     (void)state;
-    assert_in_range(sweep_time(SPEED_SLOW, PERIOD_SLOW), 8000000 - 1000, 8000000 + 1000);
-    assert_in_range(sweep_time(SPEED_NORMAL, PERIOD_NORMAL), 4000000 - 1000, 4000000 + 1000);
-    assert_in_range(sweep_time(SPEED_FAST, PERIOD_FAST), 2000000 - 1000, 2000000 + 1000);
+    const JointSpeed speeds[] = {SPEED_SLOW, SPEED_NORMAL, SPEED_FAST};
+    const int64_t sweeps[] = {8000000, 4000000, 2000000};
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
+    {
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        for (int s = 0; s < 3; s++)
+        {
+            const int64_t t = move_time(cal, cal->minus90_uS, cal->plus90_uS, speeds[s]);
+            assert_int_in_range(t, sweeps[s] - 1000, sweeps[s] + 1000);
+        }
+    }
+}
+
+/* Each 90° half of the range takes half the sweep, even when the halves are different widths. */
+static void test_each_half_takes_half_the_sweep(void **state)
+{
+    (void)state;
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
+    {
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        assert_int_in_range(move_time(cal, cal->minus90_uS, cal->center_uS, SPEED_FAST), 1000000 - 1000, 1000000 + 1000);
+        assert_int_in_range(move_time(cal, cal->center_uS, cal->plus90_uS, SPEED_FAST), 1000000 - 1000, 1000000 + 1000);
+    }
+}
+
+/*
+ * A joint steps at the rate for the half it's in. UNEVEN's lower half is
+ * 800 µs and its upper half 900 µs; from the centre, the half it's heading
+ * into counts.
+ */
+static void test_step_period_follows_calibration(void **state)
+{
+    (void)state;
+    const struct
+    {
+        uint16_t current;
+        uint16_t target;
+        uint32_t period;
+    } cases[] = {
+        {1000, 1100, PERIOD_FOR(4000000, 800)},
+        {1000, 900, PERIOD_FOR(4000000, 800)},
+        {2000, 2100, PERIOD_FOR(4000000, 900)},
+        {2000, 1900, PERIOD_FOR(4000000, 900)},
+        {1400, 1300, PERIOD_FOR(4000000, 800)},
+        {1400, 1500, PERIOD_FOR(4000000, 900)},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++)
+    {
+        JointState j = calibrated_joint(&UNEVEN, cases[i].current, cases[i].target, SPEED_NORMAL);
+        stepJoint(&j, T0 + cases[i].period - 1);
+        assert_uint_equal(cases[i].current, j.current);
+        stepJoint(&j, T0 + cases[i].period);
+        assert_uint_not_equal(cases[i].current, j.current);
+    }
+}
+
+/* A calibration without an end on each side of its centre can't give a period. */
+static void test_step_rejects_bad_calibration(void **state)
+{
+    (void)state;
+    const ServoCalibration noUpperHalf = {.minus90_uS = 500, .center_uS = 1500, .plus90_uS = 1500};
+    JointState j = calibrated_joint(&noUpperHalf, 1500, 1600, SPEED_NORMAL);
+    expect_assert_failure(stepJoint(&j, T0 + PERIOD_NORMAL));
+
+    const ServoCalibration bothBelow = {.minus90_uS = 500, .center_uS = 1500, .plus90_uS = 1000};
+    j = calibrated_joint(&bothBelow, 1600, 1700, SPEED_NORMAL);
+    expect_assert_failure(stepJoint(&j, T0 + PERIOD_NORMAL));
 }
 
 /* At full speed a joint jumps straight to its target, without waiting. */
@@ -294,18 +382,18 @@ static void test_get_leg_fiber_sets_up_leg(void **state)
     {
         Fiber *fiber = getLegFiber(legNumber);
         assert_non_null(fiber);
-        LegState *leg = fiber->state;
+        JointState *leg = fiber->state;
         assert_non_null(leg);
 
-        assert_uint_equal(legNumber, leg->legNumber);
-        assert_uint_equal(LEG_PINS[legNumber].hip, leg->joints[HIP].pin);
-        assert_uint_equal(LEG_PINS[legNumber].knee, leg->joints[KNEE].pin);
-        assert_uint_equal(LEG_PINS[legNumber].ankle, leg->joints[ANKLE].pin);
+        // Each leg's servos are on the next three outputs, as hip, knee, ankle
+        assert_uint_equal(3 * legNumber, leg[HIP].pin);
+        assert_uint_equal(3 * legNumber + 1, leg[KNEE].pin);
+        assert_uint_equal(3 * legNumber + 2, leg[ANKLE].pin);
         for (int j = 0; j < JOINT_COUNT; j++)
         {
-            assert_uint_equal(CENTER_POINT_uS, leg->joints[j].current);
-            assert_uint_equal(CENTER_POINT_uS, leg->joints[j].target);
-            assert_uint_equal(SPEED_NORMAL, leg->joints[j].speed);
+            assert_uint_equal(CENTER_POINT_uS, leg[j].current);
+            assert_uint_equal(CENTER_POINT_uS, leg[j].target);
+            assert_uint_equal(SPEED_NORMAL, leg[j].speed);
         }
 
         free(fiber);
@@ -353,17 +441,14 @@ static int tear_down_leg(void **state)
     return 0;
 }
 
-/* getLegFiber() attaches each joint's pin as a low output, at the centre position. */
+/* getLegFiber() attaches each joint's output at the centre position. */
 static void test_get_leg_fiber_attaches_servos(void **state)
 {
     (void)state;
-    const uint8_t pins[] = {LEG_PINS[0].hip, LEG_PINS[0].knee, LEG_PINS[0].ankle};
-    for (int i = 0; i < 3; i++)
+    // Leg 0's hip, knee and ankle are on Q0, Q1 and Q2
+    for (int pin = 0; pin < 3; pin++)
     {
-        assert_true(host_gpio[pins[i]].initialised);
-        assert_true(host_gpio[pins[i]].output);
-        assert_false(host_gpio[pins[i]].level);
-        assert_uint_equal(CENTER_POINT_uS, servoGetWidth(pins[i]));
+        assert_uint_equal(CENTER_POINT_uS, servoGetWidth(pin));
     }
 }
 
@@ -371,27 +456,27 @@ static void test_get_leg_fiber_attaches_servos(void **state)
 static void test_move_leg_sets_servo_widths(void **state)
 {
     (void)state;
-    LegState *leg = leg_fiber->state;
-    leg->joints[HIP].current = leg->joints[HIP].target = 1000;
-    leg->joints[KNEE].current = leg->joints[KNEE].target = 1500;
-    leg->joints[ANKLE].current = leg->joints[ANKLE].target = 2000;
+    JointState *leg = leg_fiber->state;
+    leg[HIP].current = leg[HIP].target = 1000;
+    leg[KNEE].current = leg[KNEE].target = 1500;
+    leg[ANKLE].current = leg[ANKLE].target = 2000;
 
     assert_ptr_equal(leg_fiber, leg_fiber->handler(leg_fiber));
-    assert_uint_equal(1000, servoGetWidth(LEG_PINS[0].hip));
-    assert_uint_equal(1500, servoGetWidth(LEG_PINS[0].knee));
-    assert_uint_equal(2000, servoGetWidth(LEG_PINS[0].ankle));
+    assert_uint_equal(1000, servoGetWidth(leg[HIP].pin));
+    assert_uint_equal(1500, servoGetWidth(leg[KNEE].pin));
+    assert_uint_equal(2000, servoGetWidth(leg[ANKLE].pin));
 }
 
 /* moveLeg steps a joint before passing on its width. */
 static void test_move_leg_passes_on_stepped_position(void **state)
 {
     (void)state;
-    LegState *leg = leg_fiber->state;
-    leg->joints[HIP].target = MINUS90_uS;
+    JointState *leg = leg_fiber->state;
+    leg[HIP].target = MINUS90_uS;
     host_time_us = T0 + PERIOD_NORMAL;
     leg_fiber->handler(leg_fiber);
-    assert_uint_equal(CENTER_POINT_uS - 1, leg->joints[HIP].current);
-    assert_uint_equal(CENTER_POINT_uS - 1, servoGetWidth(LEG_PINS[0].hip));
+    assert_uint_equal(CENTER_POINT_uS - 1, leg[HIP].current);
+    assert_uint_equal(CENTER_POINT_uS - 1, servoGetWidth(leg[HIP].pin));
 }
 
 #define leg_test(f) cmocka_unit_test_setup_teardown(f, set_up_leg, tear_down_leg)
@@ -399,22 +484,23 @@ static void test_move_leg_passes_on_stepped_position(void **state)
 int main(void)
 {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_minus_90_is_minus90_us),
-        cmocka_unit_test(test_zero_is_the_midpoint),
-        cmocka_unit_test(test_plus_90_is_plus90_us),
+        cmocka_unit_test(test_calibration_points_are_exact),
         cmocka_unit_test(test_plus_and_minus_45),
         cmocka_unit_test(test_whole_microsecond_angles_are_exact),
         cmocka_unit_test(test_every_degree_is_within_1us),
-        cmocka_unit_test(test_symmetric_about_midpoint),
+        cmocka_unit_test(test_default_is_symmetric_about_centre),
         cmocka_unit_test(test_out_of_range_angles_are_rejected),
         cmocka_unit_test(test_float_rounded_90_is_allowed),
-        cmocka_unit_test(test_increases_with_angle),
+        cmocka_unit_test(test_monotonic_in_angle),
         cmocka_unit_test(test_step_waits_for_a_full_period),
         cmocka_unit_test(test_step_moves_1us_up_towards_target),
         cmocka_unit_test(test_step_moves_1us_down_towards_target),
         cmocka_unit_test(test_step_moves_only_1us_when_late),
         cmocka_unit_test(test_step_period_depends_on_speed),
         cmocka_unit_test(test_sweep_times),
+        cmocka_unit_test(test_each_half_takes_half_the_sweep),
+        cmocka_unit_test(test_step_period_follows_calibration),
+        cmocka_unit_test(test_step_rejects_bad_calibration),
         cmocka_unit_test(test_full_speed_jumps_to_target),
         cmocka_unit_test(test_step_rejects_unknown_speed),
         cmocka_unit_test(test_step_reaches_target_and_stops),

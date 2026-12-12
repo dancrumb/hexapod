@@ -7,6 +7,7 @@
 #include "fibers/move_leg.h"
 #include "fibers/console.h"
 #include "servo_pulses.h"
+#include "shift_register/shift_register.h"
 #include <math.h>
 
 #define BAUD_RATE 115200
@@ -20,9 +21,11 @@ int main()
     gpio_set_function(17, GPIO_FUNC_UART);
     uart_init(UART_ID, BAUD_RATE);
 
-    gpio_set_dir(H0, true);
-    gpio_set_dir(A0, true);
-    gpio_set_dir(K0, true);
+    // The servo signals come from the shift registers. They start cleared,
+    // so turning their outputs on here holds every servo line low until the
+    // pulses start.
+    shiftRegisterInit();
+    shiftRegisterOutputEnable(true);
 
     FiberQueue *fiberQueue = createFiberQueue();
 
@@ -50,16 +53,16 @@ int main()
             }
             for (size_t i = 0; i < 6; i++)
             {
-                LegState *leg = &legs[i];
+                JointState *leg = legs[i];
                 for (int joint = 0; joint < JOINT_COUNT; joint++)
                 {
-                    if (leg->joints[joint].current == MINUS90_uS)
+                    if (leg[joint].current == MINUS90_uS)
                     {
-                        leg->joints[joint].target = PLUS90_uS;
+                        leg[joint].target = PLUS90_uS;
                     }
-                    else if (leg->joints[joint].current == PLUS90_uS)
+                    else if (leg[joint].current == PLUS90_uS)
                     {
-                        leg->joints[joint].target = MINUS90_uS;
+                        leg[joint].target = MINUS90_uS;
                     }
                 }
             }
