@@ -4106,43 +4106,43 @@
 			)
 		)
 		(pin "8"
-			(uuid "590327f5-2e85-4c27-bd34-be2c7c504854")
+			(uuid "590327f5-2e85-4c27-bd34-be2c7c504855")
 		)
 		(pin "1"
-			(uuid "0c9e20cb-ad23-4b83-b7b3-670e104ea549")
+			(uuid "0c9e20cb-ad23-4b83-b7b3-670e104ea54a")
 		)
 		(pin "5"
-			(uuid "1436c62a-1e1c-41cf-9be4-c0887e51de90")
+			(uuid "1436c62a-1e1c-41cf-9be4-c0887e51de91")
 		)
 		(pin "4"
-			(uuid "fba5cf33-24b0-4503-b9ad-cf7213c29171")
+			(uuid "fba5cf33-24b0-4503-b9ad-cf7213c29172")
 		)
 		(pin "2"
-			(uuid "52d6b360-bbb3-4a1e-9ef9-12b7feea7cdb")
+			(uuid "52d6b360-bbb3-4a1e-9ef9-12b7feea7cdc")
 		)
 		(pin "6"
-			(uuid "60dd8dca-aac8-4d7e-8f29-a203f7b9a2c6")
+			(uuid "60dd8dca-aac8-4d7e-8f29-a203f7b9a2c7")
 		)
 		(pin "7"
-			(uuid "32a1ef16-d111-43fb-9d44-cb8c118b79bf")
+			(uuid "32a1ef16-d111-43fb-9d44-cb8c118b79c0")
 		)
 		(pin "3"
-			(uuid "fcf32413-b64c-4ced-92a8-3ab64fc95dc9")
+			(uuid "fcf32413-b64c-4ced-92a8-3ab64fc95dca")
 		)
 		(pin "11"
-			(uuid "2b4e29dc-43a4-44b7-a215-cf7353343354")
+			(uuid "2b4e29dc-43a4-44b7-a215-cf7353343355")
 		)
 		(pin "10"
-			(uuid "50f4faed-0d0f-4efd-8cf7-edfc13470810")
+			(uuid "50f4faed-0d0f-4efd-8cf7-edfc13470811")
 		)
 		(pin "12"
-			(uuid "f4cc8c23-6c27-4d7e-9a54-5f22bfbc6193")
+			(uuid "f4cc8c23-6c27-4d7e-9a54-5f22bfbc6194")
 		)
 		(pin "9"
-			(uuid "5ec3890f-5f29-42e3-9a53-8eafec36ca45")
+			(uuid "5ec3890f-5f29-42e3-9a53-8eafec36ca46")
 		)
 		(pin "13"
-			(uuid "67e05ad4-a63b-4159-972e-0dca753ee457")
+			(uuid "67e05ad4-a63b-4159-972e-0dca753ee458")
 		)
 		(instances
 			(project "hexapod"
