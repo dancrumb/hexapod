@@ -161,172 +161,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:D_Schottky"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "D"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "D_Schottky"
-				(at 0 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Schottky diode"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "diode Schottky"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "D_Schottky_0_1"
-				(polyline
-					(pts
-						(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0) (xy -1.27 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "D_Schottky_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "K"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:L"
 			(pin_numbers
 				(hide yes)
@@ -846,6 +680,172 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Diode:1N5822"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "1N5822"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Diode_THT:D_DO-201AD_P15.24mm_Horizontal"
+				(at 0 -4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://www.vishay.com/docs/88526/1n5820.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "40V 3A Schottky Barrier Rectifier Diode, DO-201AD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode Schottky"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "D*DO?201AD*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "1N5822_0_1"
+				(polyline
+					(pts
+						(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "1N5822_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Regulator_Switching:LM2576T-ADJ"
 			(pin_names
 				(offset 0.254)
@@ -1285,12 +1285,6 @@
 		(uuid "130ad51e-48d0-4d45-91ef-17822c1082fb")
 	)
 	(junction
-		(at 59.69 40.64)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "1cb9b378-b120-4df5-89d4-f553539c6f1f")
-	)
-	(junction
 		(at 93.98 58.42)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1327,22 +1321,10 @@
 		(uuid "62d54e42-bedf-4529-9505-94a518d58a60")
 	)
 	(junction
-		(at 137.16 76.2)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6c613e02-086e-46c1-a537-457779f24739")
-	)
-	(junction
 		(at 129.54 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "70ddf571-f550-4387-ad86-ac3b16f5f1bf")
-	)
-	(junction
-		(at 101.6 52.07)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8bc6d5b0-d5d3-4190-8e0c-811677dcd1f0")
 	)
 	(junction
 		(at 101.6 76.2)
@@ -1369,22 +1351,16 @@
 		(uuid "c23a40b3-cc7b-4317-bd8a-ad2686f096d6")
 	)
 	(junction
-		(at 107.95 76.2)
+		(at 101.6 49.53)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c47ade81-78a5-4b45-a74d-1223a5441bc6")
+		(uuid "cda1a0b7-4121-4f05-8284-7286049f338a")
 	)
 	(junction
 		(at 49.53 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "df4f866a-0412-41b3-bf50-b83995d9fa32")
-	)
-	(junction
-		(at 55.88 40.64)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f5b9afcd-f82c-421c-9511-a121d391be97")
 	)
 	(junction
 		(at 72.39 76.2)
@@ -1420,16 +1396,6 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 40.64) (xy 101.6 40.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1167cf76-5773-48f4-a72d-a8025fbc9548")
-	)
-	(wire
-		(pts
 			(xy 49.53 40.64) (xy 49.53 52.07)
 		)
 		(stroke
@@ -1450,16 +1416,6 @@
 	)
 	(wire
 		(pts
-			(xy 101.6 62.23) (xy 107.95 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1aebda4e-db11-474a-ae73-637126e2bfcf")
-	)
-	(wire
-		(pts
 			(xy 49.53 35.56) (xy 49.53 40.64)
 		)
 		(stroke
@@ -1470,23 +1426,23 @@
 	)
 	(wire
 		(pts
-			(xy 49.53 40.64) (xy 55.88 40.64)
+			(xy 114.3 40.64) (xy 114.3 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2a9842ac-6dd9-487b-ad59-9de5cfd76c5d")
+	)
+	(wire
+		(pts
+			(xy 49.53 40.64) (xy 59.69 40.64)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "2b420b9d-e245-445c-9ade-97431e3f439c")
-	)
-	(wire
-		(pts
-			(xy 101.6 52.07) (xy 101.6 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3c23eeb7-99e2-48c0-9175-6cd9e831deec")
 	)
 	(wire
 		(pts
@@ -1497,16 +1453,6 @@
 			(type default)
 		)
 		(uuid "41b8ab2b-ed95-498d-9bc2-cf386e714dfb")
-	)
-	(wire
-		(pts
-			(xy 137.16 76.2) (xy 142.24 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4b8d7e5a-48a8-4095-ac41-c088d18872ba")
 	)
 	(wire
 		(pts
@@ -1570,6 +1516,16 @@
 	)
 	(wire
 		(pts
+			(xy 140.97 54.61) (xy 140.97 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7550ec01-e8dd-4342-9fb5-4b695a460d6e")
+	)
+	(wire
+		(pts
 			(xy 93.98 58.42) (xy 109.22 58.42)
 		)
 		(stroke
@@ -1577,16 +1533,6 @@
 			(type default)
 		)
 		(uuid "76aa71e8-ba50-454c-addc-c467e66c80e9")
-	)
-	(wire
-		(pts
-			(xy 101.6 40.64) (xy 101.6 44.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "76f22de8-d623-412a-ae2b-44d9c740d903")
 	)
 	(wire
 		(pts
@@ -1620,6 +1566,16 @@
 	)
 	(wire
 		(pts
+			(xy 167.64 30.48) (xy 167.64 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "81fc13d7-03d2-4ac0-bb6c-1aa76401d959")
+	)
+	(wire
+		(pts
 			(xy 93.98 69.85) (xy 93.98 76.2)
 		)
 		(stroke
@@ -1630,7 +1586,7 @@
 	)
 	(wire
 		(pts
-			(xy 85.09 52.07) (xy 85.09 53.34)
+			(xy 85.09 49.53) (xy 85.09 53.34)
 		)
 		(stroke
 			(width 0)
@@ -1670,13 +1626,13 @@
 	)
 	(wire
 		(pts
-			(xy 107.95 76.2) (xy 107.95 69.85)
+			(xy 114.3 30.48) (xy 167.64 30.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9a879c81-3a96-4233-ae88-31b81d3d5bad")
+		(uuid "a05c0bf1-74a0-457a-b3e6-01623a9161a3")
 	)
 	(wire
 		(pts
@@ -1690,7 +1646,27 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 76.2) (xy 137.16 76.2)
+			(xy 101.6 49.53) (xy 104.14 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a5de91a6-ec06-4330-b69a-3f38b9405888")
+	)
+	(wire
+		(pts
+			(xy 101.6 40.64) (xy 114.3 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bb0d6bf4-0d83-4f00-a6b7-70dfa2349631")
+	)
+	(wire
+		(pts
+			(xy 129.54 76.2) (xy 142.24 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1700,7 +1676,27 @@
 	)
 	(wire
 		(pts
-			(xy 85.09 52.07) (xy 101.6 52.07)
+			(xy 167.64 54.61) (xy 140.97 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d29a4049-81e2-432d-bdcf-93592dd2e69f")
+	)
+	(wire
+		(pts
+			(xy 101.6 48.26) (xy 101.6 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dbfffad2-da45-4c7d-85a3-39d16857961c")
+	)
+	(wire
+		(pts
+			(xy 85.09 49.53) (xy 101.6 49.53)
 		)
 		(stroke
 			(width 0)
@@ -1758,14 +1754,14 @@
 		)
 		(uuid "fd027cac-c759-4ea0-adf1-8c5e8483da48")
 	)
-	(hierarchical_label "V_IN"
+	(hierarchical_label "V_BATT"
 		(shape input)
-		(at 49.53 35.56 90)
+		(at 49.53 35.56 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "6d25d21d-a01f-4417-aa21-9e276f274187")
 	)
@@ -2044,7 +2040,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 55.88 40.64 0)
+		(at 140.97 41.91 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2053,9 +2049,9 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "5fb032dd-9f30-4e83-97d3-457a489a919d")
-		(property "Reference" "#FLG03"
-			(at 55.88 38.735 0)
+		(uuid "5b30ba10-4cee-4908-95b3-d0c348af6a8c")
+		(property "Reference" "#FLG01"
+			(at 140.97 40.005 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2066,7 +2062,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 55.88 35.56 0)
+			(at 140.97 36.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2076,7 +2072,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 40.64 0)
+			(at 140.97 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2087,7 +2083,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 40.64 0)
+			(at 140.97 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2098,7 +2094,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 55.88 40.64 0)
+			(at 140.97 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2109,12 +2105,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4ddb265b-eaaa-450f-89e5-f2ec8af2b575")
+			(uuid "00140407-9e52-4dab-a4d2-d3a686a13b47")
 		)
 		(instances
 			(project "hexapod"
 				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
-					(reference "#FLG03")
+					(reference "#FLG01")
 					(unit 1)
 				)
 			)
@@ -2214,7 +2210,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 107.95 66.04 0)
+		(at 107.95 49.53 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2222,10 +2218,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "7823b14e-8132-4340-b373-af689cd86774")
 		(property "Reference" "R13"
-			(at 110.49 64.7699 0)
+			(at 109.728 51.562 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2235,8 +2230,9 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1K"
-			(at 110.49 67.3099 0)
+		(property "Value" "1K 1%"
+			(at 109.2199 46.99 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2247,7 +2243,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Box_L8.4mm_W2.5mm_P5.08mm"
-			(at 106.172 66.04 90)
+			(at 107.95 51.308 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2258,7 +2254,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 107.95 66.04 0)
+			(at 107.95 49.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2269,7 +2265,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 107.95 66.04 0)
+			(at 107.95 49.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2295,88 +2291,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:D_Schottky")
-		(at 86.36 67.31 90)
-		(mirror x)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "79929bdc-e48f-4898-8986-499095f03cdd")
-		(property "Reference" "D2"
-			(at 83.82 65.7224 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SSB44"
-			(at 83.82 68.2624 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Diode_THT:D_DO-15_P2.54mm_Vertical_CathodeUp"
-			(at 86.36 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 86.36 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Schottky diode"
-			(at 86.36 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "7cff672d-6886-4d53-a27b-37235e8ff5d9")
-		)
-		(pin "2"
-			(uuid "7d4fdd02-1073-48c7-bb14-b97281376e1d")
-		)
-		(instances
-			(project "hexapod"
-				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
-					(reference "D2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C_US")
 		(at 93.98 66.04 0)
 		(unit 1)
@@ -2386,10 +2300,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "7a60b903-b448-4172-ae77-4f068afbfc5c")
 		(property "Reference" "C5"
-			(at 97.79 65.0239 0)
+			(at 97.028 66.294 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2399,8 +2312,9 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1000uF"
+		(property "Value" "1000uF 8V"
 			(at 97.79 67.5639 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2461,6 +2375,7 @@
 	(symbol
 		(lib_id "Device:C_US")
 		(at 49.53 55.88 0)
+		(mirror y)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2468,10 +2383,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "900e16d0-f869-4113-9166-19872f5c1390")
 		(property "Reference" "C4"
-			(at 53.34 54.8639 0)
+			(at 46.482 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2481,8 +2395,9 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_US"
-			(at 53.34 57.4039 0)
+		(property "Value" "100uF 8V"
+			(at 45.72 57.4039 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2542,7 +2457,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 101.6 48.26 0)
+		(at 101.6 44.45 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2550,10 +2465,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "915fab51-b7e2-4149-b9a4-5d1e83c2ab30")
 		(property "Reference" "R12"
-			(at 104.14 46.9899 0)
+			(at 99.314 46.228 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2563,8 +2477,9 @@
 				(justify left)
 			)
 		)
-		(property "Value" "3K3"
-			(at 104.14 49.5299 0)
+		(property "Value" "3K01 1%"
+			(at 104.14 45.7199 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2575,7 +2490,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Box_L8.4mm_W2.5mm_P5.08mm"
-			(at 99.822 48.26 90)
+			(at 99.822 44.45 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2586,7 +2501,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 101.6 48.26 0)
+			(at 101.6 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2597,7 +2512,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 101.6 48.26 0)
+			(at 101.6 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2617,6 +2532,85 @@
 			(project "hexapod"
 				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
 					(reference "R12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 111.76 49.53 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a0c8e025-307c-4bd7-abb8-2b73db56b32c")
+		(property "Reference" "#PWR07"
+			(at 118.11 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 115.57 49.5299 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 111.76 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 111.76 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b740a3b5-dd19-4636-8e78-1f153f512b3e")
+		)
+		(instances
+			(project "hexapod"
+				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
+					(reference "#PWR07")
 					(unit 1)
 				)
 			)
@@ -2802,10 +2796,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "c32f57bc-fbd6-402c-9368-c40f4ea8bf74")
 		(property "Reference" "C6"
-			(at 121.92 65.0239 0)
+			(at 121.158 66.294 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2815,8 +2808,9 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100uF"
+		(property "Value" "100uF 8V"
 			(at 121.92 67.5639 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2869,84 +2863,6 @@
 			(project "hexapod"
 				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
 					(reference "C6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 137.16 76.2 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "cb22239c-abfa-4f7d-887a-d61b8f018267")
-		(property "Reference" "#FLG02"
-			(at 137.16 78.105 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 137.16 81.28 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 137.16 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 137.16 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 137.16 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "60d65d99-ca60-44f0-9242-43d67537dd04")
-		)
-		(instances
-			(project "hexapod"
-				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
-					(reference "#FLG02")
 					(unit 1)
 				)
 			)
@@ -3112,8 +3028,9 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 140.97 41.91 0)
+		(lib_id "Diode:1N5822")
+		(at 86.36 67.31 90)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3121,10 +3038,31 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "d8bb9329-304f-494e-a8c9-20339c16b9b5")
-		(property "Reference" "#FLG01"
-			(at 140.97 40.005 0)
+		(uuid "f5df34ca-d50c-4699-8b04-69f206a0fad0")
+		(property "Reference" "D1"
+			(at 83.82 65.7224 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1N5822"
+			(at 83.82 68.2624 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Diode_THT:D_DO-201AD_P15.24mm_Horizontal"
+			(at 90.805 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3134,18 +3072,8 @@
 				)
 			)
 		)
-		(property "Value" "PWR_FLAG"
-			(at 140.97 36.83 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 140.97 41.91 0)
+		(property "Datasheet" "http://www.vishay.com/docs/88526/1n5820.pdf"
+			(at 86.36 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3155,8 +3083,8 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
-			(at 140.97 41.91 0)
+		(property "Description" "40V 3A Schottky Barrier Rectifier Diode, DO-201AD"
+			(at 86.36 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3166,24 +3094,16 @@
 				)
 			)
 		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 140.97 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+		(pin "2"
+			(uuid "818beb20-c4b4-44af-86b3-ba16040bd62a")
 		)
 		(pin "1"
-			(uuid "da971b73-0e26-49f4-9d02-f3e07a0a1fa2")
+			(uuid "cb280290-f5c6-4672-9c99-9c81579b6f5a")
 		)
 		(instances
 			(project "hexapod"
 				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
-					(reference "#FLG01")
+					(reference "D1")
 					(unit 1)
 				)
 			)
