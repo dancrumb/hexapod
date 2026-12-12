@@ -2395,7 +2395,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100uF 8V"
+		(property "Value" "100uF 25V"
 			(at 45.72 57.4039 0)
 			(hide yes)
 			(show_name no)
