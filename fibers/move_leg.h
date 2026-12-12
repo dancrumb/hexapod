@@ -100,15 +100,22 @@ typedef JointState Legs[6][JOINT_COUNT];
 uint16_t mapAngleToPulseWidth(const ServoCalibration *calibration, double angle);
 
 /**
- * Moves a joint 1 µs towards its target if a full step period for its speed
- * has passed since its last step. A joint already at its target doesn't
- * move, but its step clock restarts, so the first step towards a new target
- * comes one full period after the target is set.
+ * Moves a joint 1 µs towards its target if a full step period has passed
+ * since its last step. A joint already at its target doesn't move, but its
+ * step clock restarts, so the first step towards a new target comes one full
+ * period after the target is set.
+ *
+ * The period comes from the joint's speed and its calibration, so that each
+ * 90° half of its range, centre to end, takes half the speed's sweep time.
+ * A joint moves at the same angular speed whatever its calibration, and on
+ * either side of a centre that isn't halfway between its ends.
  *
  * At SPEED_FULL there's no stepping: the joint jumps straight to its target
  * and the servo moves there as fast as it can.
  *
- * Asserts that the joint's speed is a JointSpeed.
+ * Asserts that the joint's speed is a JointSpeed and, unless the joint is
+ * at its target or at SPEED_FULL, that its calibration has its ends either
+ * side of its centre.
  */
 void stepJoint(JointState *joint, absolute_time_t now);
 

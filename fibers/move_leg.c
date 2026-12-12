@@ -47,14 +47,38 @@ static const uint32_t SWEEP_TIMES_uS[] = {
 };
 
 /**
- * A joint steps 1 µs at a time across the full range, MINUS90_uS to
- * PLUS90_uS, so a sweep taking T steps once every T / range, rounded to the
- * nearest µs. Worked out here so it follows any change to the range.
+ * The µs between the joint's calibrated centre and the end of the half of
+ * its range that its next step is in: the half on the joint's side of the
+ * centre or, from the centre itself, the half it's heading into.
+ *
+ * Asserts that the calibration has its ends either side of its centre.
  */
-static uint32_t stepPeriod(JointSpeed speed)
+static uint32_t halfRange(const JointState *joint)
 {
-    const uint32_t range = PLUS90_uS - MINUS90_uS;
-    return (SWEEP_TIMES_uS[speed] + range / 2) / range;
+    const ServoCalibration *calibration = &joint->calibration;
+    const int32_t centre = calibration->center_uS;
+    const int32_t from = joint->current != centre ? joint->current : joint->target;
+
+    // Either end can be the one below the centre: a reversed servo has
+    // minus90_uS above it
+    const bool belowCentre = from < centre;
+    const bool minus90BelowCentre = calibration->minus90_uS < centre;
+    const int32_t end = belowCentre == minus90BelowCentre ? calibration->minus90_uS : calibration->plus90_uS;
+    hard_assert(end != centre && (end < centre) == belowCentre);
+
+    return (uint32_t)abs(end - centre);
+}
+
+/**
+ * A joint steps 1 µs at a time, and each half of its range is 90°, so at a
+ * speed that sweeps 180° in T it steps once every (T / 2) / halfRange,
+ * rounded to the nearest µs. On a joint whose centre isn't halfway between
+ * its ends, the two halves step at different rates but take the same time.
+ */
+static uint32_t stepPeriod(const JointState *joint)
+{
+    const uint32_t half = halfRange(joint);
+    return (SWEEP_TIMES_uS[joint->speed] / 2 + half / 2) / half;
 }
 
 void stepJoint(JointState *joint, const absolute_time_t now)
@@ -75,7 +99,7 @@ void stepJoint(JointState *joint, const absolute_time_t now)
         return;
     }
 
-    const uint32_t period = stepPeriod(joint->speed);
+    const uint32_t period = stepPeriod(joint);
     if (absolute_time_diff_us(joint->lastStep, now) < period)
     {
         return;

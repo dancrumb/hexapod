@@ -145,23 +145,30 @@ static void test_monotonic_in_angle(void **state)
 }
 
 /*
- * stepJoint() moves a joint 1 µs towards its target once a full period for
- * its speed has passed since lastStep. The periods, in µs, are each speed's
- * time for the full range (MINUS90_uS to PLUS90_uS) divided by the range,
- * rounded to the nearest µs.
+ * stepJoint() moves a joint 1 µs towards its target once a full period has
+ * passed since lastStep. Each half of a joint's range (centre to end) is
+ * 90°, so the period is half the speed's 180° sweep time divided by the µs
+ * in that half, rounded to the nearest µs. PERIOD_* are for the DEFAULT
+ * calibration, whose halves are both 1000 µs.
  */
-#define RANGE_uS (PLUS90_uS - MINUS90_uS)
-#define PERIOD_FOR(sweep_us) (((sweep_us) + RANGE_uS / 2) / RANGE_uS)
-#define PERIOD_SLOW PERIOD_FOR(8000000)
-#define PERIOD_NORMAL PERIOD_FOR(4000000)
-#define PERIOD_FAST PERIOD_FOR(2000000)
+#define PERIOD_FOR(sweep_us, half_us) (((sweep_us) / 2 + (half_us) / 2) / (half_us))
+#define DEFAULT_HALF_uS (CENTER_POINT_uS - MINUS90_uS)
+#define PERIOD_SLOW PERIOD_FOR(8000000, DEFAULT_HALF_uS)
+#define PERIOD_NORMAL PERIOD_FOR(4000000, DEFAULT_HALF_uS)
+#define PERIOD_FAST PERIOD_FOR(2000000, DEFAULT_HALF_uS)
 
 /* An arbitrary time for the joint's last step. */
 #define T0 1000000
 
+static JointState calibrated_joint(const ServoCalibration *cal, uint16_t current, uint16_t target, JointSpeed speed)
+{
+    return (JointState){
+        .pin = 7, .current = current, .target = target, .calibration = *cal, .speed = speed, .lastStep = T0};
+}
+
 static JointState joint(uint16_t current, uint16_t target, JointSpeed speed)
 {
-    return (JointState){.pin = 7, .current = current, .target = target, .speed = speed, .lastStep = T0};
+    return calibrated_joint(&DEFAULT, current, target, speed);
 }
 
 static void test_step_waits_for_a_full_period(void **state)
@@ -216,26 +223,93 @@ static void test_step_period_depends_on_speed(void **state)
     assert_uint_equal(1501, j.current);
 }
 
-/* Returns how long, in µs, a joint takes to sweep the full 180° at the given speed. */
-static absolute_time_t sweep_time(JointSpeed speed, absolute_time_t period)
+/*
+ * Returns how long, in µs, a joint with the given calibration takes to move
+ * from one width to another, calling stepJoint() every µs
+ */
+static int64_t move_time(const ServoCalibration *cal, uint16_t from, uint16_t to, JointSpeed speed)
 {
-    JointState j = joint(MINUS90_uS, PLUS90_uS, speed);
+    JointState j = calibrated_joint(cal, from, to, speed);
     absolute_time_t now = T0;
     while (j.current != j.target)
     {
-        now += period;
+        now++;
         stepJoint(&j, now);
     }
-    return now - T0;
+    return (int64_t)(now - T0);
 }
 
-/* The full 180° (MINUS90_uS to PLUS90_uS) takes 8 s, 4 s or 2 s, to within 1 ms. */
+/* The full 180° takes 8 s, 4 s or 2 s, to within 1 ms, whatever the calibration. */
 static void test_sweep_times(void **state)
 {
     (void)state;
-    assert_in_range(sweep_time(SPEED_SLOW, PERIOD_SLOW), 8000000 - 1000, 8000000 + 1000);
-    assert_in_range(sweep_time(SPEED_NORMAL, PERIOD_NORMAL), 4000000 - 1000, 4000000 + 1000);
-    assert_in_range(sweep_time(SPEED_FAST, PERIOD_FAST), 2000000 - 1000, 2000000 + 1000);
+    const JointSpeed speeds[] = {SPEED_SLOW, SPEED_NORMAL, SPEED_FAST};
+    const int64_t sweeps[] = {8000000, 4000000, 2000000};
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
+    {
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        for (int s = 0; s < 3; s++)
+        {
+            const int64_t t = move_time(cal, cal->minus90_uS, cal->plus90_uS, speeds[s]);
+            assert_int_in_range(t, sweeps[s] - 1000, sweeps[s] + 1000);
+        }
+    }
+}
+
+/* Each 90° half of the range takes half the sweep, even when the halves are different widths. */
+static void test_each_half_takes_half_the_sweep(void **state)
+{
+    (void)state;
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
+    {
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        assert_int_in_range(move_time(cal, cal->minus90_uS, cal->center_uS, SPEED_FAST), 1000000 - 1000, 1000000 + 1000);
+        assert_int_in_range(move_time(cal, cal->center_uS, cal->plus90_uS, SPEED_FAST), 1000000 - 1000, 1000000 + 1000);
+    }
+}
+
+/*
+ * A joint steps at the rate for the half it's in. UNEVEN's lower half is
+ * 800 µs and its upper half 900 µs; from the centre, the half it's heading
+ * into counts.
+ */
+static void test_step_period_follows_calibration(void **state)
+{
+    (void)state;
+    const struct
+    {
+        uint16_t current;
+        uint16_t target;
+        uint32_t period;
+    } cases[] = {
+        {1000, 1100, PERIOD_FOR(4000000, 800)},
+        {1000, 900, PERIOD_FOR(4000000, 800)},
+        {2000, 2100, PERIOD_FOR(4000000, 900)},
+        {2000, 1900, PERIOD_FOR(4000000, 900)},
+        {1400, 1300, PERIOD_FOR(4000000, 800)},
+        {1400, 1500, PERIOD_FOR(4000000, 900)},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++)
+    {
+        JointState j = calibrated_joint(&UNEVEN, cases[i].current, cases[i].target, SPEED_NORMAL);
+        stepJoint(&j, T0 + cases[i].period - 1);
+        assert_uint_equal(cases[i].current, j.current);
+        stepJoint(&j, T0 + cases[i].period);
+        assert_uint_not_equal(cases[i].current, j.current);
+    }
+}
+
+/* A calibration without an end on each side of its centre can't give a period. */
+static void test_step_rejects_bad_calibration(void **state)
+{
+    (void)state;
+    const ServoCalibration noUpperHalf = {.minus90_uS = 500, .center_uS = 1500, .plus90_uS = 1500};
+    JointState j = calibrated_joint(&noUpperHalf, 1500, 1600, SPEED_NORMAL);
+    expect_assert_failure(stepJoint(&j, T0 + PERIOD_NORMAL));
+
+    const ServoCalibration bothBelow = {.minus90_uS = 500, .center_uS = 1500, .plus90_uS = 1000};
+    j = calibrated_joint(&bothBelow, 1600, 1700, SPEED_NORMAL);
+    expect_assert_failure(stepJoint(&j, T0 + PERIOD_NORMAL));
 }
 
 /* At full speed a joint jumps straight to its target, without waiting. */
@@ -424,6 +498,9 @@ int main(void)
         cmocka_unit_test(test_step_moves_only_1us_when_late),
         cmocka_unit_test(test_step_period_depends_on_speed),
         cmocka_unit_test(test_sweep_times),
+        cmocka_unit_test(test_each_half_takes_half_the_sweep),
+        cmocka_unit_test(test_step_period_follows_calibration),
+        cmocka_unit_test(test_step_rejects_bad_calibration),
         cmocka_unit_test(test_full_speed_jumps_to_target),
         cmocka_unit_test(test_step_rejects_unknown_speed),
         cmocka_unit_test(test_step_reaches_target_and_stops),
