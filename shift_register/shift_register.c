@@ -43,7 +43,8 @@ static inline uint32_t toFifoWord(uint32_t bits)
     return bits << (32 - SHIFT_REGISTER_BITS);
 }
 
-void shiftRegisterWrite(uint32_t bits)
+// Called from the servo pulse alarm, which runs from RAM
+void __not_in_flash_func(shiftRegisterWrite)(uint32_t bits)
 {
     pio_sm_put_blocking(pio, sm, toFifoWord(bits));
 }

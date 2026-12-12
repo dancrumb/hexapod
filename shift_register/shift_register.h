@@ -13,7 +13,7 @@
  * latched as a whole, so the outputs never show a half-shifted frame.
  */
 
-#define SHIFT_REGISTER_BITS 24
+#define SHIFT_REGISTER_BITS 24u
 
 /**
  * SRCLK rate. A frame takes 50 PIO cycles (25 SRCLK periods): 6.25 µs at

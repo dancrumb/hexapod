@@ -57,11 +57,11 @@ add_executable(hexapod hexapod.c
     servo_pulses.h
     uart_dma.h
     uart_dma.c
-    shift_register.c
-    shift_register.h
+    shift_register/shift_register.c
+    shift_register/shift_register.h
     )
 
-pico_generate_pio_header(hexapod ${CMAKE_CURRENT_LIST_DIR}/shift_register.pio)
+pico_generate_pio_header(hexapod ${CMAKE_CURRENT_LIST_DIR}/shift_register/shift_register.pio)
 
 pico_set_program_name(hexapod "hexapod")
 pico_set_program_version(hexapod "0.1")
