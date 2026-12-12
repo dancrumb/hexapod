@@ -544,13 +544,13 @@
     "bom_export_filename": "${PROJECTNAME}.csv",
     "bom_fmt_presets": [],
     "bom_fmt_settings": {
-      "field_delimiter": ",",
+      "field_delimiter": "\t",
       "keep_line_breaks": false,
       "keep_tabs": false,
-      "name": "CSV",
+      "name": "TSV",
       "ref_delimiter": ",",
       "ref_range_delimiter": "",
-      "string_delimiter": "\""
+      "string_delimiter": ""
     },
     "bom_presets": [],
     "bom_settings": {
@@ -633,6 +633,12 @@
           "label": "Sim.Pins",
           "name": "Sim.Pins",
           "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Sim.Device",
+          "name": "Sim.Device",
+          "show": false
         }
       ],
       "filter_string": "",
@@ -689,6 +695,14 @@
     "meta": {
       "version": 1
     },
+    "ngspice": {
+      "fix_include_paths": true,
+      "meta": {
+        "version": 0
+      },
+      "model_mode": 4,
+      "workbook_filename": ""
+    },
     "page_layout_descr_file": "",
     "plot_directory": "",
     "reuse_designators": true,
@@ -701,7 +715,7 @@
         "uuid": "ac138a5d-6ad4-4cf9-8418-76adf6acb825"
       }
     ],
-    "used_designators": "#FLG1-7,#PWR1-27,A1,C1-9,D1-6,J1-13,L1-4,LED2,Q1-8,R1-31,RN1-12,SW1,U1-9",
+    "used_designators": "#FLG1-9,#PWR1-27,A1,C1-9,D1-7,J1-13,L1-4,LED2,Q1-8,R1-31,RN1-12,SW1-3,U1-9",
     "variants": []
   },
   "sheets": [

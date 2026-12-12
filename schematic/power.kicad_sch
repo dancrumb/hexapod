@@ -5,6 +5,164 @@
 	(uuid "381dc5d6-e122-4659-8053-20005609ead4")
 	(paper "A4")
 	(lib_symbols
+		(symbol "Connector_Generic:Conn_01x02"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x02"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x02_1_1"
+				(rectangle
+					(start -1.27 1.27)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:C_US"
 			(pin_numbers
 				(hide yes)
@@ -1272,6 +1430,52 @@
 			(embedded_fonts no)
 		)
 	)
+	(rectangle
+		(start 27.94 19.05)
+		(end 156.21 83.82)
+		(stroke
+			(width 0)
+			(type dash)
+			(color 0 0 0 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "657dbb5e-8a4d-484b-86f5-1c1c1b3593f2")
+	)
+	(rectangle
+		(start 45.72 93.98)
+		(end 85.09 134.62)
+		(stroke
+			(width 0)
+			(type dash)
+			(color 0 0 0 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "ed020dca-f0bd-469f-918d-6eae67c9adaa")
+	)
+	(text "Servo Rail\n"
+		(exclude_from_sim no)
+		(at 51.308 133.096 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "12a9a579-249f-42b6-a74d-bbe4c31537f9")
+	)
+	(text "5V Rail\n"
+		(exclude_from_sim no)
+		(at 32.258 21.844 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "9d07f0f9-5713-46d3-8206-fddffe2a3935")
+	)
 	(junction
 		(at 137.16 41.91)
 		(diameter 0)
@@ -1327,10 +1531,22 @@
 		(uuid "70ddf571-f550-4387-ad86-ac3b16f5f1bf")
 	)
 	(junction
+		(at 64.77 110.49)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9d8206de-8fa6-443b-ae80-fe71a52a399e")
+	)
+	(junction
 		(at 101.6 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a3b2d0d9-5f6c-47f7-827f-4d72e12850fa")
+	)
+	(junction
+		(at 140.97 30.48)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b8f4a597-26a5-4429-af51-8a7b4db17af6")
 	)
 	(junction
 		(at 129.54 46.99)
@@ -1426,7 +1642,7 @@
 	)
 	(wire
 		(pts
-			(xy 114.3 40.64) (xy 114.3 30.48)
+			(xy 101.6 40.64) (xy 101.6 30.48)
 		)
 		(stroke
 			(width 0)
@@ -1486,6 +1702,16 @@
 	)
 	(wire
 		(pts
+			(xy 64.77 104.14) (xy 67.31 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a96193a-50f6-4b7c-afe5-b482df5dd65c")
+	)
+	(wire
+		(pts
 			(xy 129.54 46.99) (xy 129.54 58.42)
 		)
 		(stroke
@@ -1516,13 +1742,13 @@
 	)
 	(wire
 		(pts
-			(xy 140.97 54.61) (xy 140.97 41.91)
+			(xy 71.12 110.49) (xy 67.31 110.49)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "7550ec01-e8dd-4342-9fb5-4b695a460d6e")
+		(uuid "75e3bd5c-49e3-4fc7-a5ae-6d855e1bc72f")
 	)
 	(wire
 		(pts
@@ -1566,13 +1792,13 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 30.48) (xy 167.64 54.61)
+			(xy 140.97 30.48) (xy 140.97 41.91)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "81fc13d7-03d2-4ac0-bb6c-1aa76401d959")
+		(uuid "7df54fc9-4fba-4bb3-8122-3d1ff1b6ba8a")
 	)
 	(wire
 		(pts
@@ -1583,6 +1809,16 @@
 			(type default)
 		)
 		(uuid "8550c7af-f254-4f20-bd92-9b2ee764f813")
+	)
+	(wire
+		(pts
+			(xy 64.77 104.14) (xy 64.77 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "860051e9-564b-4887-86f9-ac7b84665726")
 	)
 	(wire
 		(pts
@@ -1626,7 +1862,7 @@
 	)
 	(wire
 		(pts
-			(xy 114.3 30.48) (xy 167.64 30.48)
+			(xy 101.6 30.48) (xy 140.97 30.48)
 		)
 		(stroke
 			(width 0)
@@ -1656,16 +1892,6 @@
 	)
 	(wire
 		(pts
-			(xy 101.6 40.64) (xy 114.3 40.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bb0d6bf4-0d83-4f00-a6b7-70dfa2349631")
-	)
-	(wire
-		(pts
 			(xy 129.54 76.2) (xy 142.24 76.2)
 		)
 		(stroke
@@ -1673,16 +1899,6 @@
 			(type default)
 		)
 		(uuid "c55613b4-14d3-4f3c-8aff-473b7c451144")
-	)
-	(wire
-		(pts
-			(xy 167.64 54.61) (xy 140.97 54.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d29a4049-81e2-432d-bdcf-93592dd2e69f")
 	)
 	(wire
 		(pts
@@ -1756,6 +1972,17 @@
 	)
 	(hierarchical_label "V_BATT"
 		(shape input)
+		(at 67.31 127 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "58888eba-b40c-45f9-92cd-54c401770659")
+	)
+	(hierarchical_label "V_BATT"
+		(shape input)
 		(at 49.53 35.56 180)
 		(effects
 			(font
@@ -1764,6 +1991,17 @@
 			(justify right)
 		)
 		(uuid "6d25d21d-a01f-4417-aa21-9e276f274187")
+	)
+	(hierarchical_label "SERVO_OUT"
+		(shape output)
+		(at 67.31 104.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7400c607-5e37-49b7-8203-713d3deafc0f")
 	)
 	(hierarchical_label "V_OUT"
 		(shape output)
@@ -1957,6 +2195,167 @@
 		)
 	)
 	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 64.77 110.49 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1fe18c02-f43a-49ca-8a16-8fa7aac81248")
+		(property "Reference" "#FLG08"
+			(at 62.865 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 60.96 110.4899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 64.77 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 64.77 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 64.77 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3e760ee8-8180-415a-a1fc-819db26777f4")
+		)
+		(instances
+			(project "hexapod"
+				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
+					(reference "#FLG08")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 64.77 121.92 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "483b9e87-c273-46db-95a3-28a1dbaddd8b")
+		(property "Reference" "J3"
+			(at 69.85 120.6499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "Stepdown In"
+			(at 69.85 123.1899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 64.77 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 64.77 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 64.77 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2d355d66-0474-4dd3-94e8-b45fb3e8d315")
+		)
+		(pin "2"
+			(uuid "fa97dba0-644a-47dd-8fc8-dbe32d4cd1e7")
+		)
+		(instances
+			(project "hexapod"
+				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
+					(reference "J3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 129.54 72.39 0)
 		(unit 1)
@@ -2039,8 +2438,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 140.97 41.91 0)
+		(lib_id "power:GND")
+		(at 64.77 127 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2049,9 +2448,9 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "5b30ba10-4cee-4908-95b3-d0c348af6a8c")
-		(property "Reference" "#FLG01"
-			(at 140.97 40.005 0)
+		(uuid "51cc23cb-8040-42eb-8d35-ee7ac808269c")
+		(property "Reference" "#PWR023"
+			(at 64.77 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2061,8 +2460,8 @@
 				)
 			)
 		)
-		(property "Value" "PWR_FLAG"
-			(at 140.97 36.83 0)
+		(property "Value" "GND"
+			(at 64.77 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2072,7 +2471,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 140.97 41.91 0)
+			(at 64.77 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2083,7 +2482,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 140.97 41.91 0)
+			(at 64.77 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2093,8 +2492,8 @@
 				)
 			)
 		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 140.97 41.91 0)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 64.77 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2105,12 +2504,170 @@
 			)
 		)
 		(pin "1"
-			(uuid "00140407-9e52-4dab-a4d2-d3a686a13b47")
+			(uuid "29f55019-c1af-4432-9ecc-73f7b31d059b")
+		)
+		(instances
+			(project "hexapod"
+				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
+					(reference "#PWR023")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 140.97 30.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "6285c313-5acd-4270-b6e5-fdca7d83ae98")
+		(property "Reference" "#FLG01"
+			(at 140.97 28.575 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 140.97 25.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 140.97 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 140.97 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 140.97 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "64124c7a-ac10-4853-84ab-fbd55cc86ca6")
 		)
 		(instances
 			(project "hexapod"
 				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
 					(reference "#FLG01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 71.12 110.49 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "6471f4fd-39e1-4064-9eb0-ec135f7161d2")
+		(property "Reference" "#PWR022"
+			(at 77.47 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 74.93 110.4899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 71.12 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 71.12 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "04699031-271f-4308-88ce-c976072857fd")
+		)
+		(instances
+			(project "hexapod"
+				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
+					(reference "#PWR022")
 					(unit 1)
 				)
 			)
@@ -2373,6 +2930,88 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 67.31 115.57 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "8f9ed088-0d2c-4543-a57c-b5bc141451d9")
+		(property "Reference" "J13"
+			(at 69.85 114.2999 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Stepdown out"
+			(at 69.85 116.8399 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 67.31 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 67.31 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 67.31 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2a688252-9410-454f-a50f-7d744f50f6c1")
+		)
+		(pin "2"
+			(uuid "af5bc327-b1e2-4cfc-87f1-6b23beee8b85")
+		)
+		(instances
+			(project "hexapod"
+				(path "/ac138a5d-6ad4-4cf9-8418-76adf6acb825/ef2896ea-b4cf-4772-9138-9bdf123fcf60"
+					(reference "J13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_US")
 		(at 49.53 55.88 0)
 		(mirror y)
@@ -2395,7 +3034,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100uF 8V"
+		(property "Value" "100uF 25V"
 			(at 45.72 57.4039 0)
 			(hide yes)
 			(show_name no)
