@@ -5,7 +5,6 @@
 #include <cmocka.h>
 
 #include "pico/stdlib.h"
-#include "hardware/gpio.h"
 #include "fibers/move_leg.h"
 #include "servo_pulses.h"
 
@@ -298,9 +297,10 @@ static void test_get_leg_fiber_sets_up_leg(void **state)
         assert_non_null(leg);
 
         assert_uint_equal(legNumber, leg->legNumber);
-        assert_uint_equal(LEG_PINS[legNumber].hip, leg->joints[HIP].pin);
-        assert_uint_equal(LEG_PINS[legNumber].knee, leg->joints[KNEE].pin);
-        assert_uint_equal(LEG_PINS[legNumber].ankle, leg->joints[ANKLE].pin);
+        // Each leg's servos are on the next three outputs, as hip, knee, ankle
+        assert_uint_equal(3 * legNumber, leg->joints[HIP].pin);
+        assert_uint_equal(3 * legNumber + 1, leg->joints[KNEE].pin);
+        assert_uint_equal(3 * legNumber + 2, leg->joints[ANKLE].pin);
         for (int j = 0; j < JOINT_COUNT; j++)
         {
             assert_uint_equal(CENTER_POINT_uS, leg->joints[j].current);
@@ -353,17 +353,14 @@ static int tear_down_leg(void **state)
     return 0;
 }
 
-/* getLegFiber() attaches each joint's pin as a low output, at the centre position. */
+/* getLegFiber() attaches each joint's output at the centre position. */
 static void test_get_leg_fiber_attaches_servos(void **state)
 {
     (void)state;
-    const uint8_t pins[] = {LEG_PINS[0].hip, LEG_PINS[0].knee, LEG_PINS[0].ankle};
-    for (int i = 0; i < 3; i++)
+    // Leg 0's hip, knee and ankle are on Q0, Q1 and Q2
+    for (int pin = 0; pin < 3; pin++)
     {
-        assert_true(host_gpio[pins[i]].initialised);
-        assert_true(host_gpio[pins[i]].output);
-        assert_false(host_gpio[pins[i]].level);
-        assert_uint_equal(CENTER_POINT_uS, servoGetWidth(pins[i]));
+        assert_uint_equal(CENTER_POINT_uS, servoGetWidth(pin));
     }
 }
 
@@ -377,9 +374,9 @@ static void test_move_leg_sets_servo_widths(void **state)
     leg->joints[ANKLE].current = leg->joints[ANKLE].target = 2000;
 
     assert_ptr_equal(leg_fiber, leg_fiber->handler(leg_fiber));
-    assert_uint_equal(1000, servoGetWidth(LEG_PINS[0].hip));
-    assert_uint_equal(1500, servoGetWidth(LEG_PINS[0].knee));
-    assert_uint_equal(2000, servoGetWidth(LEG_PINS[0].ankle));
+    assert_uint_equal(1000, servoGetWidth(leg->joints[HIP].pin));
+    assert_uint_equal(1500, servoGetWidth(leg->joints[KNEE].pin));
+    assert_uint_equal(2000, servoGetWidth(leg->joints[ANKLE].pin));
 }
 
 /* moveLeg steps a joint before passing on its width. */
@@ -391,7 +388,7 @@ static void test_move_leg_passes_on_stepped_position(void **state)
     host_time_us = T0 + PERIOD_NORMAL;
     leg_fiber->handler(leg_fiber);
     assert_uint_equal(CENTER_POINT_uS - 1, leg->joints[HIP].current);
-    assert_uint_equal(CENTER_POINT_uS - 1, servoGetWidth(LEG_PINS[0].hip));
+    assert_uint_equal(CENTER_POINT_uS - 1, servoGetWidth(leg->joints[HIP].pin));
 }
 
 #define leg_test(f) cmocka_unit_test_setup_teardown(f, set_up_leg, tear_down_leg)

@@ -60,9 +60,9 @@ add_host_test(test_stack test_stack.c utils/stack.c)
 
 add_host_test(test_queue test_queue.c utils/queue.c)
 
-add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c servo_pulses.c)
+add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c servo_pulses.c test/stubs/shift_register_host.c)
 
-add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c)
+add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c test/stubs/shift_register_host.c)
 
 add_host_test(test_clamp test_clamp.c utils/clamp.c)
 

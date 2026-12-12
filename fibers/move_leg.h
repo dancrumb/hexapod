@@ -5,7 +5,6 @@
 
 #include "pico/time.h"
 #include "fiber_queue.h"
-#include "pins.h"
 
 /**
  * We're using SG90 servos:
@@ -24,7 +23,9 @@ static const uint16_t CENTER_POINT_uS = 1500; // this is our 0°
 static const uint16_t PLUS90_uS = 2500;
 
 /**
- * The joints on a leg, used to index LegState.joints
+ * The joints on a leg, used to index LegState.joints. The servos are wired
+ * to the shift register outputs in this order, so the order matters: see
+ * getLegFiber().
  */
 typedef enum JointId
 {
@@ -50,7 +51,7 @@ typedef enum JointSpeed
 typedef struct JointState
 {
     /**
-     * The GPIO pin driving this joint's servo
+     * The shift register output (n for Qn) driving this joint's servo
      */
     uint8_t pin;
     /**
@@ -116,8 +117,12 @@ Fiber *moveLeg(Fiber *fiber);
 
 /**
  * Sets up leg legNumber (0 to 5) with every joint centred and heading to -90°
- * at SPEED_NORMAL, attaches each joint's pin to the servo pulses at the
+ * at SPEED_NORMAL, attaches each joint's output to the servo pulses at the
  * centre position, and returns a fiber that moves it.
+ *
+ * Each leg's servos are on the next JOINT_COUNT shift register outputs, in
+ * JointId order: leg n's hip is on Q(3n), its knee on Q(3n+1) and its ankle
+ * on Q(3n+2).
  */
 Fiber *getLegFiber(uint8_t legNumber);
 

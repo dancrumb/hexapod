@@ -108,24 +108,19 @@ Fiber *getLegFiber(const uint8_t legNumber)
 
     LegState *leg = &legs[legNumber];
     const absolute_time_t now = get_absolute_time();
-    const JointPins pins = LEG_PINS[legNumber];
-    const uint8_t jointPins[JOINT_COUNT] = {
-        [HIP] = pins.hip,
-        [KNEE] = pins.knee,
-        [ANKLE] = pins.ankle,
-    };
 
     leg->legNumber = legNumber;
     for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
+        const uint8_t pin = legNumber * JOINT_COUNT + joint;
         leg->joints[joint] = (JointState){
-            .pin = jointPins[joint],
+            .pin = pin,
             .current = CENTER_POINT_uS,
             .target = CENTER_POINT_uS,
             .speed = SPEED_NORMAL,
             .lastStep = now,
         };
-        servoAttach(jointPins[joint], leg->joints[joint].current);
+        servoAttach(pin, leg->joints[joint].current);
     }
 
     return createFiber(moveLeg, leg);
