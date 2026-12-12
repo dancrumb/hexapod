@@ -8,7 +8,6 @@
 #include "fiber_queue.h"
 #include "servo_pulses.h"
 
-const double MIN_ANGLE = -M_PI_2;
 const double MAX_ANGLE = M_PI_2;
 
 /*
@@ -17,15 +16,21 @@ const double MAX_ANGLE = M_PI_2;
  */
 static const double ANGLE_TOLERANCE = 1e-6;
 
-uint16_t mapAngleToPulseWidth(double angle)
+uint16_t mapAngleToPulseWidth(const ServoCalibration *calibration, double angle)
 {
+    hard_assert(calibration != NULL);
     // The servos only turn ±90°. Fail here, rather than send a joint towards
     // a width it can't reach. (A NaN angle fails this too.)
     hard_assert(fabs(angle) <= MAX_ANGLE + ANGLE_TOLERANCE);
 
+    // The end of the range on the angle's side of the centre. Signed, so a
+    // servo whose widths fall as the angle rises works too.
+    const double end = angle < 0 ? calibration->minus90_uS : calibration->plus90_uS;
+    const double centre = calibration->center_uS;
+
     // Round rather than truncate: an angle that should land exactly on a
     // whole µs can come out a hair under it in floating point.
-    return (uint16_t)lround(MINUS90_uS + (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE) * (PLUS90_uS - MINUS90_uS));
+    return (uint16_t)lround(centre + fabs(angle) / MAX_ANGLE * (end - centre));
 }
 
 Legs legs;

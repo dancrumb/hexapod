@@ -87,14 +87,17 @@ typedef struct JointState
 typedef JointState Legs[6][JOINT_COUNT];
 
 /**
- * Maps a joint angle in radians (-π/2 to π/2) linearly to a servo pulse
- * width in µs (MINUS90_uS to PLUS90_uS), rounded to the nearest µs. 0 rad is
- * halfway between the two.
+ * Maps a joint angle in radians (-π/2 to π/2) to a pulse width in µs for a
+ * servo with the given calibration, rounded to the nearest µs. 0 rad is the
+ * calibrated centre, and each half of the range is linear on its own: -π/2
+ * to 0 maps onto minus90_uS to center_uS, and 0 to π/2 onto center_uS to
+ * plus90_uS. So a servo whose centre isn't halfway between its ends, or
+ * whose widths fall as the angle rises, still gets the angle asked for.
  *
  * An angle outside -π/2..π/2, beyond a tiny allowance for rounding, fails a
  * hard_assert: the servos can't reach it.
  */
-uint16_t mapAngleToPulseWidth(double angle);
+uint16_t mapAngleToPulseWidth(const ServoCalibration *calibration, double angle);
 
 /**
  * Moves a joint 1 µs towards its target if a full step period for its speed

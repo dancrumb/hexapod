@@ -9,123 +9,138 @@
 #include "servo_pulses.h"
 
 /*
- * mapAngleToPulseWidth() maps -π/2..π/2 rad linearly onto
- * MINUS90_uS..PLUS90_uS, so 0 rad is the midpoint of the two (which isn't
- * necessarily CENTER_POINT_uS). The result is rounded to a whole number of
- * µs, so an angle whose exact pulse width is fractional may come out up to
- * 0.5 µs off. The tests below allow 1 µs.
+ * mapAngleToPulseWidth() maps 0 rad onto the calibration's centre, and each
+ * half of -π/2..π/2 linearly onto the widths between the centre and that
+ * end. The result is rounded to a whole number of µs, so an angle whose
+ * exact pulse width is fractional may come out up to 0.5 µs off. The tests
+ * below allow 1 µs.
  *
- * The expected values below are worked out from MINUS90_uS and PLUS90_uS, so
- * the tests still hold if those are recalibrated.
+ * DEFAULT is the global calibration every joint starts with. UNEVEN has its
+ * centre off the midpoint of its ends, with a different number of µs per
+ * degree on each side. REVERSED is a servo whose widths fall as the angle
+ * rises.
  */
 #define DEG(d) ((d) * M_PI / 180.0)
 
-/* The pulse width for 0 rad: halfway between the ±90° widths. */
-#define MIDPOINT_uS ((MINUS90_uS + PLUS90_uS) / 2.0)
+static const ServoCalibration DEFAULT = {.minus90_uS = MINUS90_uS, .center_uS = CENTER_POINT_uS, .plus90_uS = PLUS90_uS};
+static const ServoCalibration UNEVEN = {.minus90_uS = 600, .center_uS = 1400, .plus90_uS = 2300};
+static const ServoCalibration REVERSED = {.minus90_uS = 2400, .center_uS = 1500, .plus90_uS = 600};
 
-/* How many µs one degree moves the pulse width. */
-#define US_PER_DEGREE ((PLUS90_uS - MINUS90_uS) / 180.0)
+static const ServoCalibration *const CALIBRATIONS[] = {&DEFAULT, &UNEVEN, &REVERSED};
+#define CALIBRATION_COUNT (sizeof(CALIBRATIONS) / sizeof(CALIBRATIONS[0]))
 
 /* The exact (unrounded) pulse width for an angle in degrees. */
-static double exact_pulse_width(int degrees)
+static double exact_pulse_width(const ServoCalibration *cal, double degrees)
 {
-    return MIDPOINT_uS + degrees * US_PER_DEGREE;
+    const double end = degrees < 0 ? cal->minus90_uS : cal->plus90_uS;
+    return cal->center_uS + fabs(degrees) / 90.0 * (end - cal->center_uS);
 }
 
-static void test_minus_90_is_minus90_us(void **state)
-{
-    (void)state;
-    assert_uint_equal(MINUS90_uS, mapAngleToPulseWidth(-M_PI_2));
-}
-
-static void test_zero_is_the_midpoint(void **state)
+/* -90°, 0° and +90° map exactly onto the calibration's three widths. */
+static void test_calibration_points_are_exact(void **state)
 {
     (void)state;
-    assert_double_equal(MIDPOINT_uS, mapAngleToPulseWidth(0.0), 1.0);
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
+    {
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        assert_uint_equal(cal->minus90_uS, mapAngleToPulseWidth(cal, -M_PI_2));
+        assert_uint_equal(cal->center_uS, mapAngleToPulseWidth(cal, 0.0));
+        assert_uint_equal(cal->plus90_uS, mapAngleToPulseWidth(cal, M_PI_2));
+    }
 }
 
-static void test_plus_90_is_plus90_us(void **state)
-{
-    (void)state;
-    assert_uint_equal(PLUS90_uS, mapAngleToPulseWidth(M_PI_2));
-}
-
-/* ±45° are halfway between the midpoint and each end. */
+/* ±45° are halfway between the centre and each end, even when the centre isn't the midpoint. */
 static void test_plus_and_minus_45(void **state)
 {
     (void)state;
-    assert_double_equal((MINUS90_uS + MIDPOINT_uS) / 2.0, mapAngleToPulseWidth(-M_PI_4), 1.0);
-    assert_double_equal((MIDPOINT_uS + PLUS90_uS) / 2.0, mapAngleToPulseWidth(M_PI_4), 1.0);
+    assert_double_equal(1000, mapAngleToPulseWidth(&UNEVEN, -M_PI_4), 1.0);
+    assert_double_equal(1850, mapAngleToPulseWidth(&UNEVEN, M_PI_4), 1.0);
+    assert_double_equal(1950, mapAngleToPulseWidth(&REVERSED, -M_PI_4), 1.0);
+    assert_double_equal(1050, mapAngleToPulseWidth(&REVERSED, M_PI_4), 1.0);
 }
 
 /* Angles that land on a whole number of µs must map exactly. */
 static void test_whole_microsecond_angles_are_exact(void **state)
 {
     (void)state;
-    int checked = 0;
-    for (int degrees = -90; degrees <= 90; degrees++)
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
     {
-        double exact = exact_pulse_width(degrees);
-        if (fabs(exact - round(exact)) < 1e-9)
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        int checked = 0;
+        for (int degrees = -90; degrees <= 90; degrees++)
         {
-            assert_uint_equal((uint16_t)round(exact), mapAngleToPulseWidth(DEG(degrees)));
-            checked++;
+            double exact = exact_pulse_width(cal, degrees);
+            if (fabs(exact - round(exact)) < 1e-9)
+            {
+                assert_uint_equal((uint16_t)round(exact), mapAngleToPulseWidth(cal, DEG(degrees)));
+                checked++;
+            }
         }
+        /* At least -90°, 0° and +90°, which are whole by definition. */
+        assert_true(checked >= 3);
     }
-    /* At least ±90°, which are whole by definition. */
-    assert_true(checked >= 2);
 }
 
-/* Every whole degree in range is within 1 µs of the exact linear value. */
+/* Every whole degree in range is within 1 µs of the exact value. */
 static void test_every_degree_is_within_1us(void **state)
 {
     (void)state;
-    for (int degrees = -90; degrees <= 90; degrees++)
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
     {
-        assert_double_equal(exact_pulse_width(degrees), mapAngleToPulseWidth(DEG(degrees)), 1.0);
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        for (int degrees = -90; degrees <= 90; degrees++)
+        {
+            assert_double_equal(exact_pulse_width(cal, degrees), mapAngleToPulseWidth(cal, DEG(degrees)), 1.0);
+        }
     }
 }
 
-/* Equal and opposite angles sit equally far either side of the midpoint (to within 1 µs). */
-static void test_symmetric_about_midpoint(void **state)
+/* With the default calibration, equal and opposite angles sit equally far either side of the centre. */
+static void test_default_is_symmetric_about_centre(void **state)
 {
     (void)state;
     for (int degrees = 1; degrees <= 90; degrees++)
     {
-        double above = mapAngleToPulseWidth(DEG(degrees)) - MIDPOINT_uS;
-        double below = MIDPOINT_uS - mapAngleToPulseWidth(DEG(-degrees));
+        double above = mapAngleToPulseWidth(&DEFAULT, DEG(degrees)) - CENTER_POINT_uS;
+        double below = CENTER_POINT_uS - mapAngleToPulseWidth(&DEFAULT, DEG(-degrees));
         assert_true(fabs(above - below) <= 1.0);
     }
 }
 
-/* Angles the servos can't reach fail a hard_assert. */
+/* Angles the servos can't reach fail a hard_assert, as does a missing calibration. */
 static void test_out_of_range_angles_are_rejected(void **state)
 {
     (void)state;
-    expect_assert_failure(mapAngleToPulseWidth(M_PI_2 + 0.01));
-    expect_assert_failure(mapAngleToPulseWidth(-M_PI_2 - 0.01));
-    expect_assert_failure(mapAngleToPulseWidth(M_PI));
-    expect_assert_failure(mapAngleToPulseWidth(NAN));
+    expect_assert_failure(mapAngleToPulseWidth(&DEFAULT, M_PI_2 + 0.01));
+    expect_assert_failure(mapAngleToPulseWidth(&DEFAULT, -M_PI_2 - 0.01));
+    expect_assert_failure(mapAngleToPulseWidth(&DEFAULT, M_PI));
+    expect_assert_failure(mapAngleToPulseWidth(&DEFAULT, NAN));
+    expect_assert_failure(mapAngleToPulseWidth(NULL, 0.0));
 }
 
 /* ±π/2 worked out in float is a hair over M_PI_2, and still allowed. */
 static void test_float_rounded_90_is_allowed(void **state)
 {
     (void)state;
-    assert_uint_equal(PLUS90_uS, mapAngleToPulseWidth((float)M_PI_2));
-    assert_uint_equal(MINUS90_uS, mapAngleToPulseWidth(-(float)M_PI_2));
+    assert_uint_equal(PLUS90_uS, mapAngleToPulseWidth(&DEFAULT, (float)M_PI_2));
+    assert_uint_equal(MINUS90_uS, mapAngleToPulseWidth(&DEFAULT, -(float)M_PI_2));
 }
 
-/* A bigger angle never gives a shorter pulse. */
-static void test_increases_with_angle(void **state)
+/* The width only ever moves one way as the angle rises: up, or down for a reversed servo. */
+static void test_monotonic_in_angle(void **state)
 {
     (void)state;
-    uint16_t previous = mapAngleToPulseWidth(-M_PI_2);
-    for (int i = 1; i <= 1800; i++)
+    for (size_t i = 0; i < CALIBRATION_COUNT; i++)
     {
-        uint16_t current = mapAngleToPulseWidth(-M_PI_2 + i * (M_PI / 1800));
-        assert_true(current >= previous);
-        previous = current;
+        const ServoCalibration *cal = CALIBRATIONS[i];
+        const int direction = cal->plus90_uS > cal->minus90_uS ? 1 : -1;
+        int previous = mapAngleToPulseWidth(cal, -M_PI_2);
+        for (int step = 1; step <= 1800; step++)
+        {
+            int current = mapAngleToPulseWidth(cal, -M_PI_2 + step * (M_PI / 1800));
+            assert_true((current - previous) * direction >= 0);
+            previous = current;
+        }
     }
 }
 
@@ -395,16 +410,14 @@ static void test_move_leg_passes_on_stepped_position(void **state)
 int main(void)
 {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_minus_90_is_minus90_us),
-        cmocka_unit_test(test_zero_is_the_midpoint),
-        cmocka_unit_test(test_plus_90_is_plus90_us),
+        cmocka_unit_test(test_calibration_points_are_exact),
         cmocka_unit_test(test_plus_and_minus_45),
         cmocka_unit_test(test_whole_microsecond_angles_are_exact),
         cmocka_unit_test(test_every_degree_is_within_1us),
-        cmocka_unit_test(test_symmetric_about_midpoint),
+        cmocka_unit_test(test_default_is_symmetric_about_centre),
         cmocka_unit_test(test_out_of_range_angles_are_rejected),
         cmocka_unit_test(test_float_rounded_90_is_allowed),
-        cmocka_unit_test(test_increases_with_angle),
+        cmocka_unit_test(test_monotonic_in_angle),
         cmocka_unit_test(test_step_waits_for_a_full_period),
         cmocka_unit_test(test_step_moves_1us_up_towards_target),
         cmocka_unit_test(test_step_moves_1us_down_towards_target),
