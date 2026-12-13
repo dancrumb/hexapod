@@ -88,32 +88,33 @@ void reset(Stack *const stack, char signal, const State *const state)
     watchdog_reboot(0, 0, 0);
 }
 
+/** Sets a state's transitions, and counts them so the two can't disagree. */
+#define TRANSITIONS(...)                              \
+    .transitions = (const Transition[]){__VA_ARGS__}, \
+    .num_transitions = sizeof((const Transition[]){__VA_ARGS__}) / sizeof(Transition)
+
 static const State states[NUM_STATES] = {
     [ENTRY] = {
         .on_enter = NULL,
         .on_exit = NULL,
-        .transitions = (const Transition[]){
+        TRANSITIONS(
             {
                 .symbol = '\0',
                 .next_state = READY,
-            },
-        },
-        .num_transitions = 1,
+            }, ),
     },
     [READY] = {
         .on_enter = NULL,
         .on_exit = NULL,
-        .transitions = (const Transition[]){
+        TRANSITIONS(
             {.symbol = 'D', .next_state = READY},
             {.symbol = 'R', .next_state = READY, .on = reset},
-            {.symbol = 'C', .next_state = AWAITING_JOINT},
-        },
-        .num_transitions = 3,
+            {.symbol = 'C', .next_state = AWAITING_JOINT}, ),
     },
     [AWAITING_JOINT] = {
         .on_enter = NULL,
         .on_exit = NULL,
-        .transitions = (const Transition[]){
+        TRANSITIONS(
             {
                 .symbol = 'A',
                 .next_state = AWAITING_LEG,
@@ -121,45 +122,37 @@ static const State states[NUM_STATES] = {
             },
             {.symbol = 'H', .next_state = AWAITING_LEG, .on = push_signal},
             {.symbol = 'K', .next_state = AWAITING_LEG, .on = push_signal},
-            {.symbol = ESC, .next_state = READY, .on = pop_signal},
-        },
-        .num_transitions = 4,
+            {.symbol = ESC, .next_state = READY, .on = pop_signal}, ),
     },
     [AWAITING_LEG] = {
         .on_enter = NULL,
         .on_exit = NULL,
-        .transitions = (const Transition[]){
+        TRANSITIONS(
             {.symbol = '0', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '1', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '2', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '3', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '4', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '5', .next_state = AWAITING_POSITION, .on = push_signal},
-            {.symbol = ESC, .next_state = READY, .on = pop_signal},
-        },
-        .num_transitions = 7,
+            {.symbol = ESC, .next_state = READY, .on = pop_signal}, ),
     },
     [AWAITING_POSITION] = {
         .on_enter = NULL,
         .on_exit = NULL,
-        .transitions = (const Transition[]){
+        TRANSITIONS(
             {.symbol = 'P', .next_state = MODIFY_POSITION, .on = push_signal},
             {.symbol = 'M', .next_state = MODIFY_POSITION, .on = push_signal},
             {.symbol = 'C', .next_state = MODIFY_POSITION, .on = push_signal},
-            {.symbol = ESC, .next_state = READY, .on = pop_signal},
-        },
-        .num_transitions = 4,
+            {.symbol = ESC, .next_state = READY, .on = pop_signal}, ),
     },
     [MODIFY_POSITION] = {
         .on_enter = NULL,
         .on_exit = NULL,
-        .transitions = (const Transition[]){
+        TRANSITIONS(
             {.symbol = 's', .next_state = MODIFY_POSITION, .on = push_signal},
             {.symbol = 'w', .next_state = MODIFY_POSITION, .on = push_signal},
             {.symbol = 'C', .next_state = MODIFY_POSITION, .on = push_signal},
-            {.symbol = ESC, .next_state = READY, .on = pop_signal},
-        },
-        .num_transitions = 4,
+            {.symbol = ESC, .next_state = READY, .on = pop_signal}, ),
     },
 };
 
