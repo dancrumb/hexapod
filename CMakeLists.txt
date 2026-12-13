@@ -85,6 +85,13 @@ target_link_libraries(hexapod
 target_link_libraries(hexapod
         pico_malloc)
         
+target_compile_definitions(hexapod PRIVATE
+    PICO_BOOTSEL_VIA_DOUBLE_RESET_TIMEOUT_MS=500
+)
+target_link_libraries(hexapod
+        pico_bootsel_via_double_reset)
+        
+        
 # Add the standard include files to the build
 target_include_directories(hexapod PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}
