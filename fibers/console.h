@@ -2,8 +2,7 @@
 #define CONSOLE_H
 #include "fiber_queue.h"
 #include "utils/queue.h"
-
-#define UART_ID uart0
+#include "uart.h"
 
 typedef struct ConsoleFiberState
 {
