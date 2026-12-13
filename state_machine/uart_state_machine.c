@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "pico/stdlib.h"
+#include "hardware/watchdog.h"
 #include "utils/stack.h"
 #include "uart_state_machine.h"
 #include "../fibers/console.h"
@@ -79,6 +80,14 @@ void increase_position(Stack *const stack, char signal, const State *const state
     }
 }
 
+void reset(Stack *const stack, char signal, const State *const state)
+{
+    (void)signal;
+    (void)state;
+    (void)stack;
+    watchdog_reboot(0, 0, 0);
+}
+
 static const State states[NUM_STATES] = {
     [ENTRY] = {
         .on_enter = NULL,
@@ -96,9 +105,10 @@ static const State states[NUM_STATES] = {
         .on_exit = NULL,
         .transitions = (const Transition[]){
             {.symbol = 'D', .next_state = READY},
+            {.symbol = 'R', .next_state = READY, .on = reset},
             {.symbol = 'C', .next_state = AWAITING_JOINT},
         },
-        .num_transitions = 2,
+        .num_transitions = 3,
     },
     [AWAITING_JOINT] = {
         .on_enter = NULL,
@@ -184,34 +194,34 @@ void processSignal(StateMachine *const uart_state_machine_ptr, char signal)
     snprintf(msg, 64, "Transtion found 0x%02x\0", transitionId);
     sendMessage(uart_state_machine_ptr->messages, msg);
 
-    if (transitionId < 0)
+    uint8_t next_state_id = current_state_id;
+    if (transitionId >= 0)
     {
-        return;
+        hard_assert(transitionId < current_state.num_transitions);
+
+        const Transition *transition = &(current_state.transitions[transitionId]);
+        hard_assert(transition != NULL);
+
+        if (current_state.on_exit != NULL)
+        {
+            current_state.on_exit(uart_state_machine_ptr->stack, signal, &current_state);
+        }
+
+        next_state_id = transition->next_state;
+
+        const State *nextState = &states[next_state_id];
+        uart_state_machine_ptr->current_state = next_state_id;
+        if (transition->on)
+        {
+            transition->on(uart_state_machine_ptr->stack, signal, nextState);
+        }
+        if (nextState->on_enter)
+        {
+            nextState->on_enter(uart_state_machine_ptr->stack, signal, nextState);
+        }
     }
-
-    hard_assert(transitionId < current_state.num_transitions);
-
-    const Transition *transition = &(current_state.transitions[transitionId]);
-    hard_assert(transition != NULL);
-
-    if (current_state.on_exit != NULL)
-    {
-        current_state.on_exit(uart_state_machine_ptr->stack, signal, &current_state);
-    }
-
-    snprintf(msg, 64, "Next State: %i\0", transition->next_state);
+    snprintf(msg, 64, "Next State: %i\0", next_state_id);
     sendMessage(uart_state_machine_ptr->messages, msg);
-
-    const State *nextState = &states[transition->next_state];
-    uart_state_machine_ptr->current_state = transition->next_state;
-    if (transition->on)
-    {
-        transition->on(uart_state_machine_ptr->stack, signal, nextState);
-    }
-    if (nextState->on_enter)
-    {
-        nextState->on_enter(uart_state_machine_ptr->stack, signal, nextState);
-    }
 }
 
 StateMachine *createUartStateMachine(MessageQueue const messages)

@@ -47,7 +47,11 @@ int main()
     }
     servoPulsesStart();
 
-    sendMessage(messageQueue, "Hexapod Initialization Complete");
+    sendMessage(messageQueue, "");
+    sendMessage(messageQueue, "+---------------------------------+");
+    sendMessage(messageQueue, "| Hexapod Initialization Complete |");
+    sendMessage(messageQueue, "+---------------------------------+");
+    sendMessage(messageQueue, "");
     sendMessage(messageQueue, "Press C to start calibration");
     sendMessage(messageQueue, "Press D to perform a memory dump");
     sendMessage(messageQueue, "Press R to reset");
