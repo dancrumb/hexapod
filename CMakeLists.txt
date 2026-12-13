@@ -61,6 +61,8 @@ add_executable(hexapod hexapod.c
     shift_register/shift_register.h
     state_machine/uart_state_machine.c
     state_machine/uart_state_machine.h
+    state_machine/uart_states.c
+    state_machine/uart_states.h
     fibers/uart_input.c
     fibers/uart_input.h
 
