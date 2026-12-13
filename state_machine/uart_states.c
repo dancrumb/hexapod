@@ -80,6 +80,7 @@ void reset(Stack *const stack, char signal, const State *const state)
     .transitions = (const Transition[]){__VA_ARGS__}, \
     .num_transitions = sizeof((const Transition[]){__VA_ARGS__}) / sizeof(Transition)
 
+// clang-format off: it joins each TRANSITIONS() list onto one line
 const State states[NUM_STATES] = {
     [ENTRY] = {
         .on_enter = NULL,
@@ -142,3 +143,4 @@ const State states[NUM_STATES] = {
             {.symbol = BACK, .next_state = AWAITING_POSITION, .on = pop_signal}, ),
     },
 };
+// clang-format on
