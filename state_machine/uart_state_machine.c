@@ -1,7 +1,11 @@
 #include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
 #include "pico/stdlib.h"
 #include "utils/stack.h"
 #include "uart_state_machine.h"
+#include "../fibers/console.h"
 
 #define ESC '\033'
 
@@ -79,15 +83,20 @@ static const State states[NUM_STATES] = {
     [ENTRY] = {
         .on_enter = NULL,
         .on_exit = NULL,
-        .transitions = NULL,
-        .num_transitions = 0,
+        .transitions = (const Transition[]){
+            {
+                .symbol = '\0',
+                .next_state = READY,
+            },
+        },
+        .num_transitions = 1,
     },
     [READY] = {
         .on_enter = NULL,
         .on_exit = NULL,
         .transitions = (const Transition[]){
-            {.symbol = 'D', .next_state = &states[READY]},
-            {.symbol = 'C', .next_state = &states[AWAITING_JOINT]},
+            {.symbol = 'D', .next_state = READY},
+            {.symbol = 'C', .next_state = AWAITING_JOINT},
         },
         .num_transitions = 2,
     },
@@ -97,12 +106,12 @@ static const State states[NUM_STATES] = {
         .transitions = (const Transition[]){
             {
                 .symbol = 'A',
-                .next_state = &states[AWAITING_LEG],
+                .next_state = AWAITING_LEG,
                 .on = push_signal,
             },
-            {.symbol = 'H', .next_state = &states[AWAITING_LEG], .on = push_signal},
-            {.symbol = 'K', .next_state = &states[AWAITING_LEG], .on = push_signal},
-            {.symbol = ESC, .next_state = &states[READY], .on = pop_signal},
+            {.symbol = 'H', .next_state = AWAITING_LEG, .on = push_signal},
+            {.symbol = 'K', .next_state = AWAITING_LEG, .on = push_signal},
+            {.symbol = ESC, .next_state = READY, .on = pop_signal},
         },
         .num_transitions = 4,
     },
@@ -110,13 +119,13 @@ static const State states[NUM_STATES] = {
         .on_enter = NULL,
         .on_exit = NULL,
         .transitions = (const Transition[]){
-            {.symbol = '0', .next_state = &states[AWAITING_POSITION], .on = push_signal},
-            {.symbol = '1', .next_state = &states[AWAITING_POSITION], .on = push_signal},
-            {.symbol = '2', .next_state = &states[AWAITING_POSITION], .on = push_signal},
-            {.symbol = '3', .next_state = &states[AWAITING_POSITION], .on = push_signal},
-            {.symbol = '4', .next_state = &states[AWAITING_POSITION], .on = push_signal},
-            {.symbol = '5', .next_state = &states[AWAITING_POSITION], .on = push_signal},
-            {.symbol = ESC, .next_state = &states[READY], .on = pop_signal},
+            {.symbol = '0', .next_state = AWAITING_POSITION, .on = push_signal},
+            {.symbol = '1', .next_state = AWAITING_POSITION, .on = push_signal},
+            {.symbol = '2', .next_state = AWAITING_POSITION, .on = push_signal},
+            {.symbol = '3', .next_state = AWAITING_POSITION, .on = push_signal},
+            {.symbol = '4', .next_state = AWAITING_POSITION, .on = push_signal},
+            {.symbol = '5', .next_state = AWAITING_POSITION, .on = push_signal},
+            {.symbol = ESC, .next_state = READY, .on = pop_signal},
         },
         .num_transitions = 7,
     },
@@ -124,10 +133,10 @@ static const State states[NUM_STATES] = {
         .on_enter = NULL,
         .on_exit = NULL,
         .transitions = (const Transition[]){
-            {.symbol = 'P', .next_state = &states[MODIFY_POSITION], .on = push_signal},
-            {.symbol = 'M', .next_state = &states[MODIFY_POSITION], .on = push_signal},
-            {.symbol = 'C', .next_state = &states[MODIFY_POSITION], .on = push_signal},
-            {.symbol = ESC, .next_state = &states[READY], .on = pop_signal},
+            {.symbol = 'P', .next_state = MODIFY_POSITION, .on = push_signal},
+            {.symbol = 'M', .next_state = MODIFY_POSITION, .on = push_signal},
+            {.symbol = 'C', .next_state = MODIFY_POSITION, .on = push_signal},
+            {.symbol = ESC, .next_state = READY, .on = pop_signal},
         },
         .num_transitions = 4,
     },
@@ -135,52 +144,77 @@ static const State states[NUM_STATES] = {
         .on_enter = NULL,
         .on_exit = NULL,
         .transitions = (const Transition[]){
-            {.symbol = 's', .next_state = &states[MODIFY_POSITION], .on = push_signal},
-            {.symbol = 'w', .next_state = &states[MODIFY_POSITION], .on = push_signal},
-            {.symbol = 'C', .next_state = &states[MODIFY_POSITION], .on = push_signal},
-            {.symbol = ESC, .next_state = &states[READY], .on = pop_signal},
+            {.symbol = 's', .next_state = MODIFY_POSITION, .on = push_signal},
+            {.symbol = 'w', .next_state = MODIFY_POSITION, .on = push_signal},
+            {.symbol = 'C', .next_state = MODIFY_POSITION, .on = push_signal},
+            {.symbol = ESC, .next_state = READY, .on = pop_signal},
         },
         .num_transitions = 4,
     },
 };
 
-const Transition *findTransition(const State *const state, char symbol)
+int findTransition(const State *const state, char symbol)
 {
     for (size_t i = 0; i < state->num_transitions; i++)
     {
-        if (state->transitions[i].symbol == symbol || state->transitions[i].symbol == '\0')
+        if (state->transitions[i].symbol == symbol)
         {
-            return &state->transitions[i];
+            return i;
         }
     }
-    return NULL;
+    return -1;
 }
 
 void processSignal(StateMachine *const uart_state_machine_ptr, char signal)
 {
     hard_assert(uart_state_machine_ptr != NULL);
-    const State *current_state = uart_state_machine_ptr->current_state;
-    hard_assert(current_state != NULL);
-    const Transition *transition = findTransition(current_state, signal);
-    if (transition)
+    char msg[64];
+
+    snprintf(msg, 64, "Signal 0x%02x\0", signal);
+    sendMessage(uart_state_machine_ptr->messages, msg);
+
+    const uint8_t current_state_id = uart_state_machine_ptr->current_state;
+    snprintf(msg, 64, "Current State: 0x%02x\0", current_state_id);
+    sendMessage(uart_state_machine_ptr->messages, msg);
+
+    const State current_state = states[current_state_id];
+
+    const int transitionId = findTransition(&current_state, signal);
+
+    snprintf(msg, 64, "Transtion found 0x%02x\0", transitionId);
+    sendMessage(uart_state_machine_ptr->messages, msg);
+
+    if (transitionId < 0)
     {
-        if (current_state->on_exit)
-        {
-            current_state->on_exit(uart_state_machine_ptr->stack, signal, current_state);
-        }
-        uart_state_machine_ptr->current_state = transition->next_state;
-        if (transition->on)
-        {
-            transition->on(uart_state_machine_ptr->stack, signal, transition->next_state);
-        }
-        if (transition->next_state->on_enter)
-        {
-            transition->next_state->on_enter(uart_state_machine_ptr->stack, signal, transition->next_state);
-        }
+        return;
+    }
+
+    hard_assert(transitionId < current_state.num_transitions);
+
+    const Transition *transition = &(current_state.transitions[transitionId]);
+    hard_assert(transition != NULL);
+
+    if (current_state.on_exit != NULL)
+    {
+        current_state.on_exit(uart_state_machine_ptr->stack, signal, &current_state);
+    }
+
+    snprintf(msg, 64, "Next State: %i\0", transition->next_state);
+    sendMessage(uart_state_machine_ptr->messages, msg);
+
+    const State *nextState = &states[transition->next_state];
+    uart_state_machine_ptr->current_state = transition->next_state;
+    if (transition->on)
+    {
+        transition->on(uart_state_machine_ptr->stack, signal, nextState);
+    }
+    if (nextState->on_enter)
+    {
+        nextState->on_enter(uart_state_machine_ptr->stack, signal, nextState);
     }
 }
 
-StateMachine *createUartStateMachine()
+StateMachine *createUartStateMachine(MessageQueue const messages)
 {
     StateMachine *uart_state_machine_ptr = malloc(sizeof(StateMachine));
     if (!uart_state_machine_ptr)
@@ -189,8 +223,9 @@ StateMachine *createUartStateMachine()
     }
 
     *uart_state_machine_ptr = (StateMachine){
-        .current_state = &states[ENTRY],
+        .current_state = ENTRY,
         .stack = createStack(),
+        .messages = messages,
     };
 
     processSignal(uart_state_machine_ptr, '\0');
