@@ -65,7 +65,7 @@ void processSignal(StateMachine *const uart_state_machine_ptr, char signal)
             nextState->on_enter(uart_state_machine_ptr->stack, signal, nextState);
         }
     }
-    snprintf(msg, 64, "Next State: %i\0", next_state_id);
+    snprintf(msg, 64, "Next State: 0x%02x\0", next_state_id);
     sendMessage(uart_state_machine_ptr->messages, msg);
 }
 
