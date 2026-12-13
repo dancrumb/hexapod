@@ -5,7 +5,8 @@
 #include "utils/stack.h"
 #include "uart_states.h"
 
-#define ESC '\033'
+// Ctrl+D goes back one step
+#define BACK '\004'
 
 void push_signal(Stack *const stack, char signal, const State *const state)
 {
@@ -108,7 +109,7 @@ const State states[NUM_STATES] = {
             },
             {.symbol = 'H', .next_state = AWAITING_LEG, .on = push_signal},
             {.symbol = 'K', .next_state = AWAITING_LEG, .on = push_signal},
-            {.symbol = ESC, .next_state = READY, .on = pop_signal}, ),
+            {.symbol = BACK, .next_state = READY, .on = pop_signal}, ),
     },
     [AWAITING_LEG] = {
         .on_enter = NULL,
@@ -120,7 +121,7 @@ const State states[NUM_STATES] = {
             {.symbol = '3', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '4', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '5', .next_state = AWAITING_POSITION, .on = push_signal},
-            {.symbol = ESC, .next_state = AWAITING_JOINT, .on = pop_signal}, ),
+            {.symbol = BACK, .next_state = AWAITING_JOINT, .on = pop_signal}, ),
     },
     [AWAITING_POSITION] = {
         .on_enter = NULL,
@@ -129,7 +130,7 @@ const State states[NUM_STATES] = {
             {.symbol = 'P', .next_state = MODIFY_POSITION, .on = push_signal},
             {.symbol = 'M', .next_state = MODIFY_POSITION, .on = push_signal},
             {.symbol = 'C', .next_state = MODIFY_POSITION, .on = push_signal},
-            {.symbol = ESC, .next_state = AWAITING_LEG, .on = pop_signal}, ),
+            {.symbol = BACK, .next_state = AWAITING_LEG, .on = pop_signal}, ),
     },
     [MODIFY_POSITION] = {
         .on_enter = NULL,
@@ -138,6 +139,6 @@ const State states[NUM_STATES] = {
             {.symbol = 's', .next_state = MODIFY_POSITION, .on = push_signal},
             {.symbol = 'w', .next_state = MODIFY_POSITION, .on = push_signal},
             {.symbol = 'C', .next_state = MODIFY_POSITION, .on = push_signal},
-            {.symbol = ESC, .next_state = AWAITING_POSITION, .on = pop_signal}, ),
+            {.symbol = BACK, .next_state = AWAITING_POSITION, .on = pop_signal}, ),
     },
 };
