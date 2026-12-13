@@ -16,7 +16,7 @@ const double MAX_ANGLE = M_PI_2;
  */
 static const double ANGLE_TOLERANCE = 1e-6;
 
-uint16_t mapAngleToPulseWidth(const ServoCalibration *calibration, double angle)
+uint16_t mapAngleToPulseWidth(const ServoCalibration *const calibration, double angle)
 {
     hard_assert(calibration != NULL);
     // The servos only turn ±90°. Fail here, rather than send a joint towards
@@ -53,7 +53,7 @@ static const uint32_t SWEEP_TIMES_uS[] = {
  *
  * Asserts that the calibration has its ends either side of its centre.
  */
-static uint32_t halfRange(const JointState *joint)
+static uint32_t halfRange(const JointState *const joint)
 {
     const ServoCalibration *calibration = &joint->calibration;
     const int32_t centre = calibration->center_uS;
@@ -75,13 +75,13 @@ static uint32_t halfRange(const JointState *joint)
  * rounded to the nearest µs. On a joint whose centre isn't halfway between
  * its ends, the two halves step at different rates but take the same time.
  */
-static uint32_t stepPeriod(const JointState *joint)
+static uint32_t stepPeriod(const JointState *const joint)
 {
     const uint32_t half = halfRange(joint);
     return (SWEEP_TIMES_uS[joint->speed] / 2 + half / 2) / half;
 }
 
-void stepJoint(JointState *joint, const absolute_time_t now)
+void stepJoint(JointState *const joint, const absolute_time_t now)
 {
     hard_assert(joint != NULL);
     hard_assert(joint->speed < JOINT_SPEED_COUNT);
@@ -116,7 +116,7 @@ void stepJoint(JointState *joint, const absolute_time_t now)
     joint->lastStep = now;
 }
 
-Fiber *moveLeg(Fiber *fiber)
+Fiber *moveLeg(Fiber *const fiber)
 {
     hard_assert(fiber->state != NULL);
     JointState *leg = fiber->state;

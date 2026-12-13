@@ -16,7 +16,7 @@ enum StateName
     NUM_STATES,
 };
 
-void push_signal(Stack *stack, char signal, const State *state)
+void push_signal(Stack *const stack, char signal, const State *const state)
 {
     (void)state; // unused, but required by the transition_handler signature
     hard_assert(stack != NULL);
@@ -33,7 +33,7 @@ void push_signal(Stack *stack, char signal, const State *state)
     push(stack, node);
 }
 
-void pop_signal(Stack *stack, char signal, const State *state)
+void pop_signal(Stack *const stack, char signal, const State *const state)
 {
     (void)state;  // unused, but required by the transition_handler signature
     (void)signal; // unused, but required by the transition_handler signature
@@ -47,7 +47,7 @@ void pop_signal(Stack *stack, char signal, const State *state)
     }
 }
 
-void increase_position(Stack *stack, char signal, const State *state)
+void increase_position(Stack *const stack, char signal, const State *const state)
 {
     (void)signal;
     (void)state;
@@ -144,7 +144,7 @@ static const State states[NUM_STATES] = {
     },
 };
 
-const Transition *findTransition(const State *state, char symbol)
+const Transition *findTransition(const State *const state, char symbol)
 {
     for (size_t i = 0; i < state->num_transitions; i++)
     {
@@ -156,7 +156,7 @@ const Transition *findTransition(const State *state, char symbol)
     return NULL;
 }
 
-void processSignal(StateMachine *uart_state_machine_ptr, char signal)
+void processSignal(StateMachine *const uart_state_machine_ptr, char signal)
 {
     hard_assert(uart_state_machine_ptr != NULL);
     const State *current_state = uart_state_machine_ptr->current_state;

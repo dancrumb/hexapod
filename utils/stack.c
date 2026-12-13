@@ -12,7 +12,7 @@ Stack *createStack()
     return list;
 }
 
-StackNode *push(Stack *stack, StackNode *node)
+StackNode *push(Stack *const stack, StackNode *const node)
 {
     if (stack == NULL)
     {
@@ -31,7 +31,7 @@ StackNode *push(Stack *stack, StackNode *node)
     return node;
 }
 
-StackNode *pop(Stack *stack)
+StackNode *pop(Stack *const stack)
 {
     if (stack == NULL)
     {

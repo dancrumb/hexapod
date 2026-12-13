@@ -12,7 +12,7 @@ DoublyLinkedList *createDLList()
     return list;
 }
 
-Node *addNodeToEmptyList(DoublyLinkedList *list, Node *node)
+Node *addNodeToEmptyList(DoublyLinkedList *const list, Node *const node)
 {
     hard_assert(list->head == NULL);
     hard_assert(list->tail == NULL);
@@ -25,7 +25,7 @@ Node *addNodeToEmptyList(DoublyLinkedList *list, Node *node)
     return node;
 }
 
-Node *addNodeToTail(DoublyLinkedList *list, Node *node)
+Node *addNodeToTail(DoublyLinkedList *const list, Node *const node)
 {
     if (list == NULL)
     {
@@ -51,7 +51,7 @@ Node *addNodeToTail(DoublyLinkedList *list, Node *node)
     return node;
 }
 
-Node *addNodeToHead(DoublyLinkedList *list, Node *node)
+Node *addNodeToHead(DoublyLinkedList *const list, Node *const node)
 {
     if (list == NULL)
     {
@@ -77,7 +77,7 @@ Node *addNodeToHead(DoublyLinkedList *list, Node *node)
     return node;
 }
 
-Node *removeNode(DoublyLinkedList *list, Node *node)
+Node *removeNode(DoublyLinkedList *const list, Node *const node)
 {
     if (list == NULL)
     {

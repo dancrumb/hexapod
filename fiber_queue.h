@@ -48,7 +48,7 @@ typedef struct FiberQueue
  * If it returns a Fiber, it means keep the Fiber on the queue.
  * If it returns NULL, it means drop the Fiber from the Queue
  */
-typedef struct Fiber *(*FiberHandler)(struct Fiber *fiber);
+typedef struct Fiber *(*FiberHandler)(struct Fiber *const fiber);
 
 /**
  * A Fiber contains a pointer to a handler function and a pointer to state.
@@ -69,9 +69,9 @@ typedef struct Fiber
 } Fiber;
 
 FiberQueue *createFiberQueue();
-void destroyFiberQueue(FiberQueue *queue);
-Fiber *createFiber(FiberHandler handler, void *initialState);
-Fiber *addFiber(FiberQueue *queue, Fiber *fiber);
-Fiber *getFiber(FiberQueue *queue);
+void destroyFiberQueue(FiberQueue *const queue);
+Fiber *createFiber(FiberHandler const handler, void *const initialState);
+Fiber *addFiber(FiberQueue *const queue, Fiber *const fiber);
+Fiber *getFiber(FiberQueue *const queue);
 
 #endif

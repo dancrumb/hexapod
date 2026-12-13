@@ -7,7 +7,7 @@
 
 typedef struct State State;
 
-typedef void (*transition_handler)(Stack *stack, char signal, const State *state);
+typedef void (*transition_handler)(Stack *const stack, char signal, const State *const state);
 
 typedef struct
 {
@@ -31,6 +31,6 @@ typedef struct
 } StateMachine;
 
 StateMachine *createUartStateMachine();
-void processSignal(StateMachine *uart_state_machine_ptr, char signal);
+void processSignal(StateMachine *const uart_state_machine_ptr, char signal);
 
 #endif // STATE_MACHINE_H
