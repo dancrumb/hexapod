@@ -4,14 +4,15 @@
 #include "hardware/watchdog.h"
 #include "utils/stack.h"
 #include "uart_states.h"
+#include "fibers/dump.h"
 
 // Ctrl+D goes back one step
 #define BACK '\004'
 
-void push_signal(Stack *const stack, char signal, const State *const state)
+void push_signal(StateMachine *const sm, char signal, const State *const state)
 {
     (void)state; // unused, but required by the transition_handler signature
-    hard_assert(stack != NULL);
+    hard_assert(sm->stack != NULL);
 
     StackNode *node = malloc(sizeof(StackNode));
     char *data = malloc(sizeof(char));
@@ -22,16 +23,16 @@ void push_signal(Stack *const stack, char signal, const State *const state)
     node->data = data;
     node->next = NULL;
 
-    push(stack, node);
+    push(sm->stack, node);
 }
 
-void pop_signal(Stack *const stack, char signal, const State *const state)
+void pop_signal(StateMachine *const sm, char signal, const State *const state)
 {
     (void)state;  // unused, but required by the transition_handler signature
     (void)signal; // unused, but required by the transition_handler signature
-    hard_assert(stack != NULL);
+    hard_assert(sm->stack != NULL);
 
-    StackNode *node = pop(stack);
+    StackNode *node = pop(sm->stack);
     if (node)
     {
         free(node->data);
@@ -39,7 +40,7 @@ void pop_signal(Stack *const stack, char signal, const State *const state)
     }
 }
 
-void increase_position(Stack *const stack, char signal, const State *const state)
+void increase_position(StateMachine *const sm, char signal, const State *const state)
 {
     (void)signal;
     (void)state;
@@ -48,7 +49,7 @@ void increase_position(Stack *const stack, char signal, const State *const state
      * Pop the last three signals from the stack and store them in args.
      * The order is preserved as they are pushed back onto the stack in reverse order.
      */
-    const char *args[3] = {(char *)pop(stack)->data, (char *)pop(stack)->data, (char *)pop(stack)->data};
+    const char *args[3] = {(char *)pop(sm->stack)->data, (char *)pop(sm->stack)->data, (char *)pop(sm->stack)->data};
 
     hard_assert(args[0] != NULL);
     hard_assert(args[1] != NULL);
@@ -63,16 +64,23 @@ void increase_position(Stack *const stack, char signal, const State *const state
         hard_assert(node != NULL);
         node->data = (void *)args[i];
         node->next = NULL;
-        push(stack, node);
+        push(sm->stack, node);
     }
 }
 
-void reset(Stack *const stack, char signal, const State *const state)
+void reset(StateMachine *const sm, char signal, const State *const state)
 {
     (void)signal;
     (void)state;
-    (void)stack;
+    (void)sm;
     watchdog_reboot(0, 0, 0);
+}
+
+void dump(StateMachine *const sm, char signal, const State *const state)
+{
+    (void)signal;
+    (void)state;
+    addFiber(sm->fiberQueue, createDumpFiber(sm->messages));
 }
 
 /** Sets a state's transitions, and counts them so the two can't disagree. */
@@ -95,7 +103,7 @@ const State states[NUM_STATES] = {
         .on_enter = NULL,
         .on_exit = NULL,
         TRANSITIONS(
-            {.symbol = 'D', .next_state = READY},
+            {.symbol = 'D', .next_state = READY, .on = dump},
             {.symbol = 'R', .next_state = READY, .on = reset},
             {.symbol = 'C', .next_state = AWAITING_JOINT}, ),
     },

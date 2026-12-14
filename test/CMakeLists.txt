@@ -64,6 +64,9 @@ add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c util
 
 add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c test/stubs/shift_register_host.c)
 
+add_host_test(test_dump test_dump.c fibers/dump.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c utils/stack.c
+    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c test/stubs/shift_register_host.c)
+
 add_host_test(test_clamp test_clamp.c utils/clamp.c)
 
 enable_testing()
@@ -73,5 +76,6 @@ add_test(NAME fiber_queue COMMAND test_fiber_queue)
 add_test(NAME stack COMMAND test_stack)
 add_test(NAME queue COMMAND test_queue)
 add_test(NAME move_leg COMMAND test_move_leg)
+add_test(NAME dump COMMAND test_dump)
 add_test(NAME clamp COMMAND test_clamp)
 add_test(NAME servo_pulses COMMAND test_servo_pulses)

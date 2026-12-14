@@ -35,7 +35,7 @@ int main()
     MessageQueue messageQueue = createMessageQueue();
     addFiber(fiberQueue, createConsoleFiber(messageQueue));
 
-    StateMachine *sm = createUartStateMachine(messageQueue);
+    StateMachine *sm = createUartStateMachine(messageQueue, fiberQueue);
 
     addFiber(fiberQueue, createUartInputFiber(sm));
 

@@ -65,6 +65,8 @@ add_executable(hexapod hexapod.c
     state_machine/uart_states.h
     fibers/uart_input.c
     fibers/uart_input.h
+    fibers/dump.c
+    fibers/dump.h
 
     )
 

@@ -49,7 +49,7 @@ void processSignal(StateMachine *const uart_state_machine_ptr, char signal)
 
         if (current_state.on_exit != NULL)
         {
-            current_state.on_exit(uart_state_machine_ptr->stack, signal, &current_state);
+            current_state.on_exit(uart_state_machine_ptr, signal, &current_state);
         }
 
         next_state_id = transition->next_state;
@@ -58,18 +58,18 @@ void processSignal(StateMachine *const uart_state_machine_ptr, char signal)
         uart_state_machine_ptr->current_state = next_state_id;
         if (transition->on)
         {
-            transition->on(uart_state_machine_ptr->stack, signal, nextState);
+            transition->on(uart_state_machine_ptr, signal, nextState);
         }
         if (nextState->on_enter)
         {
-            nextState->on_enter(uart_state_machine_ptr->stack, signal, nextState);
+            nextState->on_enter(uart_state_machine_ptr, signal, nextState);
         }
     }
     snprintf(msg, 64, "Next State: 0x%02x\0", next_state_id);
     sendMessage(uart_state_machine_ptr->messages, msg);
 }
 
-StateMachine *createUartStateMachine(MessageQueue const messages)
+StateMachine *createUartStateMachine(MessageQueue const messages, FiberQueue *const fiberQueue)
 {
     StateMachine *uart_state_machine_ptr = malloc(sizeof(StateMachine));
     if (!uart_state_machine_ptr)
@@ -81,6 +81,7 @@ StateMachine *createUartStateMachine(MessageQueue const messages)
         .current_state = ENTRY,
         .stack = createStack(),
         .messages = messages,
+        .fiberQueue = fiberQueue,
     };
 
     processSignal(uart_state_machine_ptr, '\0');
