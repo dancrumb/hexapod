@@ -84,21 +84,6 @@ int main()
             {
                 addFiber(fiberQueue, fiber);
             }
-            for (size_t i = 0; i < 6; i++)
-            {
-                JointState *leg = legs[i];
-                for (int joint = 0; joint < JOINT_COUNT; joint++)
-                {
-                    if (leg[joint].current == MINUS90_uS)
-                    {
-                        leg[joint].target = PLUS90_uS;
-                    }
-                    else if (leg[joint].current == PLUS90_uS)
-                    {
-                        leg[joint].target = MINUS90_uS;
-                    }
-                }
-            }
         }
     }
 }

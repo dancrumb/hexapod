@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "pico/stdlib.h"
@@ -5,6 +6,8 @@
 #include "utils/stack.h"
 #include "uart_states.h"
 #include "fibers/dump.h"
+#include "fibers/move_leg.h"
+#include "calibration.h"
 
 // Ctrl+D goes back one step
 #define BACK '\004'
@@ -40,32 +43,105 @@ void pop_signal(StateMachine *const sm, char signal, const State *const state)
     }
 }
 
-void increase_position(StateMachine *const sm, char signal, const State *const state)
+/**
+ * The joint and calibration point picked in calibration mode. The stack
+ * holds the keys pressed to pick them: joint, then leg, then position on top.
+ */
+typedef struct Selection
+{
+    JointState *joint;
+    CalibrationPoint point;
+} Selection;
+
+static Selection selection(const StateMachine *const sm)
+{
+    const StackNode *position = sm->stack->head;
+    hard_assert(position != NULL && position->next != NULL && position->next->next != NULL);
+    const char positionKey = *(const char *)position->data;
+    const char legKey = *(const char *)position->next->data;
+    const char jointKey = *(const char *)position->next->next->data;
+
+    hard_assert(legKey >= '0' && legKey <= '5');
+    JointId joint = HIP;
+    switch (jointKey)
+    {
+    case 'H':
+        joint = HIP;
+        break;
+    case 'K':
+        joint = KNEE;
+        break;
+    case 'A':
+        joint = ANKLE;
+        break;
+    default:
+        hard_assert(false);
+    }
+
+    CalibrationPoint point = CALIBRATION_CENTER;
+    switch (positionKey)
+    {
+    case '-':
+        point = CALIBRATION_MINUS90;
+        break;
+    case 'C':
+        point = CALIBRATION_CENTER;
+        break;
+    case '+':
+        point = CALIBRATION_PLUS90;
+        break;
+    default:
+        hard_assert(false);
+    }
+
+    return (Selection){.joint = &legs[legKey - '0'][joint], .point = point};
+}
+
+/** Picks a calibration point, and sends the joint to it. */
+void select_position(StateMachine *const sm, char signal, const State *const state)
+{
+    push_signal(sm, signal, state);
+    const Selection picked = selection(sm);
+    calibrationMoveTo(picked.joint, picked.point);
+}
+
+/** w and s change the picked calibration point by 1 µs; W and S by 10 µs. */
+void adjust_position(StateMachine *const sm, char signal, const State *const state)
+{
+    (void)state;
+    int delta = 0;
+    switch (signal)
+    {
+    case 'w':
+        delta = 1;
+        break;
+    case 's':
+        delta = -1;
+        break;
+    case 'W':
+        delta = 10;
+        break;
+    case 'S':
+        delta = -10;
+        break;
+    default:
+        hard_assert(false);
+    }
+
+    const Selection picked = selection(sm);
+    calibrationAdjust(picked.joint, picked.point, delta);
+
+    char msg[32];
+    snprintf(msg, sizeof msg, "Width: %u us", calibrationWidth(picked.joint, picked.point));
+    sendMessage(sm->messages, msg);
+}
+
+/** Writes every joint's calibration to the EEPROM. */
+void program_eeprom(StateMachine *const sm, char signal, const State *const state)
 {
     (void)signal;
     (void)state;
-
-    /**
-     * Pop the last three signals from the stack and store them in args.
-     * The order is preserved as they are pushed back onto the stack in reverse order.
-     */
-    const char *args[3] = {(char *)pop(sm->stack)->data, (char *)pop(sm->stack)->data, (char *)pop(sm->stack)->data};
-
-    hard_assert(args[0] != NULL);
-    hard_assert(args[1] != NULL);
-    hard_assert(args[2] != NULL);
-
-    /**
-     * Push the signals back onto the stack in reverse order to maintain the original order.
-     */
-    for (size_t i = 0; i < 3; i++)
-    {
-        StackNode *node = malloc(sizeof(StackNode));
-        hard_assert(node != NULL);
-        node->data = (void *)args[i];
-        node->next = NULL;
-        push(sm->stack, node);
-    }
+    sendMessage(sm->messages, calibrationSave() ? "Calibrations saved to EEPROM" : "Failed to save calibrations to EEPROM");
 }
 
 void reset(StateMachine *const sm, char signal, const State *const state)
@@ -118,6 +194,7 @@ const State states[NUM_STATES] = {
             },
             {.symbol = 'H', .next_state = AWAITING_LEG, .on = push_signal},
             {.symbol = 'K', .next_state = AWAITING_LEG, .on = push_signal},
+            {.symbol = 'P', .next_state = AWAITING_JOINT, .on = program_eeprom},
             {.symbol = BACK, .next_state = READY, .on = pop_signal}, ),
     },
     [AWAITING_LEG] = {
@@ -130,24 +207,28 @@ const State states[NUM_STATES] = {
             {.symbol = '3', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '4', .next_state = AWAITING_POSITION, .on = push_signal},
             {.symbol = '5', .next_state = AWAITING_POSITION, .on = push_signal},
+            {.symbol = 'P', .next_state = AWAITING_LEG, .on = program_eeprom},
             {.symbol = BACK, .next_state = AWAITING_JOINT, .on = pop_signal}, ),
     },
     [AWAITING_POSITION] = {
         .on_enter = NULL,
         .on_exit = NULL,
         TRANSITIONS(
-            {.symbol = 'P', .next_state = MODIFY_POSITION, .on = push_signal},
-            {.symbol = 'M', .next_state = MODIFY_POSITION, .on = push_signal},
-            {.symbol = 'C', .next_state = MODIFY_POSITION, .on = push_signal},
+            {.symbol = '+', .next_state = MODIFY_POSITION, .on = select_position},
+            {.symbol = '-', .next_state = MODIFY_POSITION, .on = select_position},
+            {.symbol = 'C', .next_state = MODIFY_POSITION, .on = select_position},
+            {.symbol = 'P', .next_state = AWAITING_POSITION, .on = program_eeprom},
             {.symbol = BACK, .next_state = AWAITING_LEG, .on = pop_signal}, ),
     },
     [MODIFY_POSITION] = {
         .on_enter = NULL,
         .on_exit = NULL,
         TRANSITIONS(
-            {.symbol = 's', .next_state = MODIFY_POSITION, .on = push_signal},
-            {.symbol = 'w', .next_state = MODIFY_POSITION, .on = push_signal},
-            {.symbol = 'C', .next_state = MODIFY_POSITION, .on = push_signal},
+            {.symbol = 'w', .next_state = MODIFY_POSITION, .on = adjust_position},
+            {.symbol = 's', .next_state = MODIFY_POSITION, .on = adjust_position},
+            {.symbol = 'W', .next_state = MODIFY_POSITION, .on = adjust_position},
+            {.symbol = 'S', .next_state = MODIFY_POSITION, .on = adjust_position},
+            {.symbol = 'P', .next_state = MODIFY_POSITION, .on = program_eeprom},
             {.symbol = BACK, .next_state = AWAITING_POSITION, .on = pop_signal}, ),
     },
 };

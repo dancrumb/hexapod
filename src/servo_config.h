@@ -52,4 +52,12 @@ bool servoConfigRead(ServoConfigBlock *const block);
  */
 bool servoConfigLoad(ServoConfig config);
 
+/**
+ * Saves the servo calibrations to the EEPROM, with the header, and returns
+ * whether it worked. If the EEPROM doesn't respond, or doesn't finish
+ * storing the block, this sets ERROR_EEPROM (errors.h). eepromInit() and
+ * errorsInit() must be called first.
+ */
+bool servoConfigSave(const ServoConfig config);
+
 #endif

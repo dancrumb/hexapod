@@ -19,28 +19,37 @@ note on link : Dump memory to UART
 Ready --> Awaiting_Joint : C
 note on link : Calibration mode
 Awaiting_Joint -> Ready : BACK
+Awaiting_Joint -> Awaiting_Joint : P / program()
 
 Awaiting_Joint -> Awaiting_Leg : JOINT / push(JOINT)
 note on link : JOINT is <A/H/K>
 
 Awaiting_Leg -> Awaiting_Joint : BACK / pop()
+Awaiting_Leg -> Awaiting_Leg : P / program()
 
 
 Awaiting_Leg --> Awaiting_Position : LEG / push(LEG)
 note on link : LEG is 0-5
 
 Awaiting_Position -> Awaiting_Leg : BACK / pop()
+Awaiting_Position -> Awaiting_Position : P / program()
 
-Awaiting_Position -> Modify : POSTION / push(POSITION)
+Awaiting_Position -> Modify : POSITION / push(POSITION), move_to(POSITION)
 note on link
-  P is the +90° position
+  + is the +90° position
   C is the 0° position
-  M is the -90° position
+  - is the -90° position
 end note
 
-Modify -> Modify : w / increase_pos(POSITION, LEG, JOINT)
-Modify -> Modify : s / decrease_pos(POSITION, LEG, JOINT)
-Modify -> Modify : C / commit(POSITION, LEG, JOINT)
+Modify -> Modify : w / adjust(+1)
+Modify -> Modify : s / adjust(-1)
+Modify -> Modify : W / adjust(+10)
+Modify -> Modify : S / adjust(-10)
+Modify -> Modify : P / program()
 
 Modify --> Awaiting_Position : BACK / pop()
 ```
+
+`adjust(n)` changes the picked position of the picked joint by n µs and moves the joint there. It keeps the ends within the servo's range (500 to 2500 µs) and on their side of the centre, and the centre between the ends.
+
+`program()` writes every joint's calibration to the EEPROM (see `src/servo_config.h` for the layout), where it is loaded from at startup.

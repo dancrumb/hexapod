@@ -54,14 +54,24 @@ bool servoConfigLoad(ServoConfig config)
         return true;
     }
 
-    block.header = SERVO_CONFIG_HEADER;
     fillDefaults(block.servos);
-    if (!eepromWrite(SERVO_CONFIG_ADDRESS, &block, SERVO_CONFIG_BLOCK_SIZE))
+    if (!servoConfigSave(block.servos))
     {
         // Resetting would only find the block unsaved again
-        errorSet(ERROR_EEPROM);
         fillDefaults(config);
         return true;
     }
     return false;
+}
+
+bool servoConfigSave(const ServoConfig config)
+{
+    ServoConfigBlock block = {.header = SERVO_CONFIG_HEADER};
+    memcpy(block.servos, config, sizeof(ServoConfig));
+    if (!eepromWrite(SERVO_CONFIG_ADDRESS, &block, SERVO_CONFIG_BLOCK_SIZE))
+    {
+        errorSet(ERROR_EEPROM);
+        return false;
+    }
+    return true;
 }

@@ -202,6 +202,36 @@ static void test_a_failed_save_sets_the_error_and_uses_the_defaults(void **state
     assert_eeprom_error();
 }
 
+/* servoConfigSave() writes the header and the calibrations, as load expects */
+static void test_save_writes_what_load_reads(void **state)
+{
+    (void)state;
+    ServoConfig saved;
+    fill_config(saved);
+    assert_true(servoConfigSave(saved));
+
+    assert_uint_equal(0x5A, host_eeprom.memory[0]);
+    assert_uint_equal(0x5A, host_eeprom.memory[1]);
+    assert_memory_equal(saved, &host_eeprom.memory[2], sizeof(ServoConfig));
+    assert_uint_equal(0xFF, host_eeprom.memory[SERVO_CONFIG_BLOCK_SIZE]);
+
+    ServoConfig loaded;
+    assert_true(servoConfigLoad(loaded));
+    assert_memory_equal(saved, loaded, sizeof(ServoConfig));
+    assert_no_errors();
+}
+
+static void test_save_without_eeprom_sets_the_error(void **state)
+{
+    (void)state;
+    host_eeprom.present = false;
+
+    ServoConfig saved;
+    fill_config(saved);
+    assert_false(servoConfigSave(saved));
+    assert_eeprom_error();
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
@@ -213,6 +243,8 @@ int main(void)
         cmocka_unit_test_setup(test_a_wrong_header_gets_the_defaults, set_up),
         cmocka_unit_test_setup(test_no_eeprom_sets_the_error_and_uses_the_defaults, set_up),
         cmocka_unit_test_setup(test_a_failed_save_sets_the_error_and_uses_the_defaults, set_up),
+        cmocka_unit_test_setup(test_save_writes_what_load_reads, set_up),
+        cmocka_unit_test_setup(test_save_without_eeprom_sets_the_error, set_up),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);

@@ -73,6 +73,8 @@ add_executable(hexapod src/hexapod.c
     src/servo_config.h
     src/errors.c
     src/errors.h
+    src/calibration.c
+    src/calibration.h
 
     )
 
