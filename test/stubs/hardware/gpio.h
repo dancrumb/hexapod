@@ -11,6 +11,14 @@
 
 #define HOST_GPIO_COUNT 48
 
+// The functions the code under test gives pins, numbered as on the RP2040
+typedef enum gpio_function
+{
+    GPIO_FUNC_NULL = 0,
+    GPIO_FUNC_I2C = 3,
+    GPIO_FUNC_SIO = 5,
+} gpio_function_t;
+
 // What the code under test has done to each pin, for tests to check
 // (defined in stubs/pico_host.c).
 typedef struct HostGpio
@@ -18,6 +26,7 @@ typedef struct HostGpio
     bool initialised;
     bool output;
     bool level;
+    gpio_function_t function;
 } HostGpio;
 
 extern HostGpio host_gpio[HOST_GPIO_COUNT];
@@ -25,7 +34,12 @@ extern HostGpio host_gpio[HOST_GPIO_COUNT];
 // As on the Pico, gpio_init() leaves the pin an input, driven low.
 static inline void gpio_init(unsigned int gpio)
 {
-    host_gpio[gpio] = (HostGpio){.initialised = true, .output = false, .level = false};
+    host_gpio[gpio] = (HostGpio){.initialised = true, .output = false, .level = false, .function = GPIO_FUNC_SIO};
+}
+
+static inline void gpio_set_function(unsigned int gpio, gpio_function_t fn)
+{
+    host_gpio[gpio].function = fn;
 }
 
 static inline void gpio_set_dir(unsigned int gpio, bool out)

@@ -10,4 +10,10 @@
 #define SR_DATA 5
 #define SR_OE_BAR 6
 
+/*
+ * GPIOs for the EEPROM, on I2C1. The bus has 2k pull-ups on the board.
+ */
+#define EEPROM_SDA 14
+#define EEPROM_SCL 15
+
 #endif

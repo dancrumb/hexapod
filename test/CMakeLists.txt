@@ -69,6 +69,8 @@ add_host_test(test_dump test_dump.c fibers/dump.c fibers/move_leg.c fiber_queue.
 
 add_host_test(test_clamp test_clamp.c utils/clamp.c)
 
+add_host_test(test_eeprom test_eeprom.c eeprom.c test/stubs/i2c_host.c)
+
 enable_testing()
 add_test(NAME joints COMMAND test_joints)
 add_test(NAME double_link_list COMMAND test_double_link_list)
@@ -79,3 +81,4 @@ add_test(NAME move_leg COMMAND test_move_leg)
 add_test(NAME dump COMMAND test_dump)
 add_test(NAME clamp COMMAND test_clamp)
 add_test(NAME servo_pulses COMMAND test_servo_pulses)
+add_test(NAME eeprom COMMAND test_eeprom)

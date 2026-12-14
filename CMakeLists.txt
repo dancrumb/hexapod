@@ -67,6 +67,8 @@ add_executable(hexapod hexapod.c
     fibers/uart_input.h
     fibers/dump.c
     fibers/dump.h
+    eeprom.c
+    eeprom.h
 
     )
 
@@ -81,7 +83,7 @@ pico_enable_stdio_usb(hexapod 0)
 
 # Add the standard library to the build
 target_link_libraries(hexapod
-        pico_stdlib hardware_dma hardware_pio)
+        pico_stdlib hardware_dma hardware_i2c hardware_pio)
 
 # Add the malloc library to the build
 target_link_libraries(hexapod
