@@ -70,7 +70,8 @@ add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c util
 add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c stubs/shift_register_host.c)
 
 add_host_test(test_dump test_dump.c fibers/dump.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c utils/stack.c
-    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c)
+    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c
+    servo_config.c eeprom.c errors.c stubs/i2c_host.c)
 
 add_host_test(test_clamp test_clamp.c utils/clamp.c)
 

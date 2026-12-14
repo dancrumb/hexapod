@@ -6,6 +6,9 @@
 #include <cmocka.h>
 
 #include "pico/stdlib.h"
+#include "hardware/i2c.h"
+#include "eeprom.h"
+#include "servo_config.h"
 #include "fiber_queue.h"
 #include "fibers/console.h"
 #include "fibers/dump.h"
@@ -14,8 +17,10 @@
 
 /*
  * Pressing D in the READY state queues a fiber that prints every servo's
- * state and calibration. This file stands in for the console: it collects
- * each message, with a newline after it, in `output`.
+ * state and calibration, and the calibrations saved in the EEPROM. This
+ * file stands in for the console: it collects each message, with a newline
+ * after it, in `output`. The EEPROM is the fake one in stubs/i2c_host.c.
+ * Each test starts with the default calibrations saved in it.
  */
 static Queue messages;
 static char output[8192];
@@ -28,10 +33,42 @@ void sendMessage(MessageQueue const messageQueue, const char *const message)
     strcat(output, "\n");
 }
 
+/* Puts block in the EEPROM where servo_config.h saves it. */
+static void put_block(const ServoConfigBlock *block)
+{
+    memcpy(host_eeprom.memory, block, sizeof *block);
+}
+
+static ServoConfigBlock get_block(void)
+{
+    ServoConfigBlock block;
+    memcpy(&block, host_eeprom.memory, sizeof block);
+    return block;
+}
+
+static void save_defaults(void)
+{
+    ServoConfigBlock block = {.header = SERVO_CONFIG_HEADER};
+    for (int leg = 0; leg < 6; leg++)
+    {
+        for (int joint = 0; joint < JOINT_COUNT; joint++)
+        {
+            block.servos[leg][joint] =
+                (ServoCalibration){.minus90_uS = MINUS90_uS, .center_uS = CENTER_POINT_uS, .plus90_uS = PLUS90_uS};
+        }
+    }
+    put_block(&block);
+}
+
 static int set_up(void **state)
 {
     (void)state;
     output[0] = '\0';
+    host_time_us = 0;
+    host_eeprom = (HostEeprom){.present = true, .address = 0x51, .writeCycleUs = 5000};
+    memset(host_eeprom.memory, 0xFF, sizeof host_eeprom.memory);
+    eepromInit();
+    save_defaults();
     for (int leg = 0; leg < 6; leg++)
     {
         for (int joint = 0; joint < JOINT_COUNT; joint++)
@@ -66,6 +103,14 @@ static void run_dump(void)
     assert_null(fiber->handler(fiber));
 }
 
+/* Asserts that line is in output somewhere from from up to, but not at, to. */
+static void assert_line_between(const char *line, const char *from, const char *to)
+{
+    const char *found = strstr(from, line);
+    assert_non_null(found);
+    assert_true(found < to);
+}
+
 /* Every joint gets a line of its own in each table, under its headings. */
 static void test_dump_lists_every_joint(void **state)
 {
@@ -75,22 +120,25 @@ static void test_dump_lists_every_joint(void **state)
     static const char *const names[] = {"hip", "knee", "ankle"};
     const char *calibrations = strstr(output, "Servo calibrations");
     assert_non_null(calibrations);
+    const char *stored = strstr(output, "Calibrations saved in EEPROM");
+    assert_non_null(stored);
+    assert_true(calibrations < stored);
+    const char *end = output + strlen(output);
     for (int leg = 0; leg < 6; leg++)
     {
         for (int joint = 0; joint < JOINT_COUNT; joint++)
         {
             char line[80];
             snprintf(line, sizeof line, "\n%3d  %-5s  Q%-5d  ", leg, names[joint], leg * JOINT_COUNT + joint);
-            const char *found = strstr(output, line);
-            assert_non_null(found);
-            assert_true(found < calibrations);
+            assert_line_between(line, output, calibrations);
             snprintf(line, sizeof line, "\n%3d  %-5s  ", leg, names[joint]);
-            assert_non_null(strstr(calibrations, line));
+            assert_line_between(line, calibrations, stored);
+            assert_line_between(line, stored, end);
         }
     }
-    // Two tables of 18, each with a title, headings and a blank line above,
+    // Three tables of 18, each with a title, headings and a blank line above,
     // and a blank line at the end
-    assert_uint_equal(2 * (18 + 3) + 1, count_lines(output));
+    assert_uint_equal(3 * (18 + 3) + 1, count_lines(output));
 }
 
 /* Each value comes from the joint it's printed next to, in the right column. */
@@ -108,6 +156,46 @@ static void test_dump_shows_the_joints_values(void **state)
     assert_non_null(strstr(output, "\n  4  knee   Q13         987    2345  fast\n"));
     assert_non_null(strstr(output, "\nLeg  Joint  -90 deg  Centre  +90 deg\n"));
     assert_non_null(strstr(output, "\n  4  knee       600    1401     2302\n"));
+}
+
+/* The saved table shows what's in the EEPROM, not the calibration in use. */
+static void test_dump_shows_the_stored_calibrations(void **state)
+{
+    (void)state;
+    ServoConfigBlock block = get_block();
+    block.servos[0][HIP] = (ServoCalibration){.minus90_uS = 510, .center_uS = 1490, .plus90_uS = 2470};
+    block.servos[5][ANKLE] = (ServoCalibration){.minus90_uS = 620, .center_uS = 1550, .plus90_uS = 2380};
+    put_block(&block);
+    run_dump();
+
+    const char *stored = strstr(output, "Calibrations saved in EEPROM");
+    assert_non_null(stored);
+    assert_non_null(strstr(stored, "\n  0  hip        510    1490     2470\n"));
+    assert_non_null(strstr(stored, "\n  5  ankle      620    1550     2380\n"));
+}
+
+/* Without the header, nothing has been saved, so there's no table. */
+static void test_dump_reports_no_saved_calibrations(void **state)
+{
+    (void)state;
+    memset(host_eeprom.memory, 0xFF, sizeof host_eeprom.memory);
+    run_dump();
+
+    const char *stored = strstr(output, "Calibrations saved in EEPROM");
+    assert_non_null(stored);
+    assert_string_equal(strchr(stored, '\n'), "\nNone saved (header is 0xFFFF, not 0x5A5A)\n\n");
+}
+
+/* If the EEPROM doesn't answer, the dump says so instead of a table. */
+static void test_dump_reports_a_missing_eeprom(void **state)
+{
+    (void)state;
+    host_eeprom.present = false;
+    run_dump();
+
+    const char *stored = strstr(output, "Calibrations saved in EEPROM");
+    assert_non_null(stored);
+    assert_string_equal(strchr(stored, '\n'), "\nEEPROM not responding\n\n");
 }
 
 /* D adds the fiber to the queue, for the main loop to run, and stays in READY. */
@@ -138,6 +226,9 @@ int main(void)
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup(test_dump_lists_every_joint, set_up),
         cmocka_unit_test_setup(test_dump_shows_the_joints_values, set_up),
+        cmocka_unit_test_setup(test_dump_shows_the_stored_calibrations, set_up),
+        cmocka_unit_test_setup(test_dump_reports_no_saved_calibrations, set_up),
+        cmocka_unit_test_setup(test_dump_reports_a_missing_eeprom, set_up),
         cmocka_unit_test_setup(test_d_queues_one_dump_fiber, set_up),
     };
 

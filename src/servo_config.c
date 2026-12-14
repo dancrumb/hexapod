@@ -33,10 +33,15 @@ static void fillDefaults(ServoConfig config)
     }
 }
 
+bool servoConfigRead(ServoConfigBlock *const block)
+{
+    return eepromRead(SERVO_CONFIG_ADDRESS, block, SERVO_CONFIG_BLOCK_SIZE);
+}
+
 bool servoConfigLoad(ServoConfig config)
 {
     ServoConfigBlock block;
-    if (!eepromRead(SERVO_CONFIG_ADDRESS, &block, SERVO_CONFIG_BLOCK_SIZE))
+    if (!servoConfigRead(&block))
     {
         errorSet(ERROR_EEPROM);
         fillDefaults(config);

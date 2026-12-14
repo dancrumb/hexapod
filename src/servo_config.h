@@ -30,6 +30,13 @@ typedef struct ServoConfigBlock
 #define SERVO_CONFIG_BLOCK_SIZE sizeof(ServoConfigBlock)
 
 /**
+ * Reads the saved block from the EEPROM into block, as it is: the header
+ * may not be SERVO_CONFIG_HEADER. Changes nothing, and returns false if the
+ * EEPROM doesn't respond. eepromInit() must be called first.
+ */
+bool servoConfigRead(ServoConfigBlock *const block);
+
+/**
  * Reads the servo calibrations from the EEPROM into config, and returns
  * whether config is ready to use. eepromInit() and errorsInit() must be
  * called first.
