@@ -127,15 +127,16 @@ void stepJoint(JointState *const joint, absolute_time_t now);
 Fiber *moveLeg(Fiber *const fiber);
 
 /**
- * Sets up leg legNumber (0 to 5) with every joint centred and heading to -90°
- * at SPEED_NORMAL, attaches each joint's output to the servo pulses at the
- * centre position, and returns a fiber that moves it.
+ * Sets up leg legNumber (0 to 5) with the given calibrations, one per joint
+ * in JointId order, and every joint at its calibrated centre at
+ * SPEED_NORMAL. Attaches each joint's output to the servo pulses at that
+ * centre, and returns a fiber that moves the leg.
  *
  * Each leg's servos are on the next JOINT_COUNT shift register outputs, in
  * JointId order: leg n's hip is on Q(3n), its knee on Q(3n+1) and its ankle
  * on Q(3n+2).
  */
-Fiber *getLegFiber(uint8_t legNumber);
+Fiber *getLegFiber(uint8_t legNumber, const ServoCalibration calibrations[JOINT_COUNT]);
 
 /**
  * One state per leg, defined in move_leg.c. getLegFiber() sets each one up.

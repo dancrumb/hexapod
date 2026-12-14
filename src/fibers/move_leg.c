@@ -131,20 +131,17 @@ Fiber *moveLeg(Fiber *const fiber)
     return fiber;
 }
 
-Fiber *getLegFiber(const uint8_t legNumber)
+Fiber *getLegFiber(const uint8_t legNumber, const ServoCalibration calibrations[JOINT_COUNT])
 {
     hard_assert(legNumber <= 5);
+    hard_assert(calibrations != NULL);
 
     JointState *leg = legs[legNumber];
     const absolute_time_t now = get_absolute_time();
 
     for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
-        const ServoCalibration calibration = {
-            .minus90_uS = MINUS90_uS,
-            .center_uS = CENTER_POINT_uS,
-            .plus90_uS = PLUS90_uS,
-        };
+        const ServoCalibration calibration = calibrations[joint];
         const uint8_t pin = legNumber * JOINT_COUNT + joint;
 
         leg[joint] = (JointState){

@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "pico/stdlib.h"
+#include "servo_config.h"
 #include "fibers/move_leg.h"
 
 #define LEG_COUNT (sizeof(legs) / sizeof(legs[0]))
@@ -61,6 +62,40 @@ static void dumpCalibrations(MessageQueue const messages)
             sendMessage(messages, line);
         }
     }
+}
+
+static void dumpStoredCalibrations(MessageQueue const messages)
+{
+    char line[LINE_SIZE];
+    ServoConfigBlock block;
+
+    sendMessage(messages, "");
+    sendMessage(messages, "Calibrations saved in EEPROM (pulse widths in us)");
+    if (!servoConfigRead(&block))
+    {
+        sendMessage(messages, "EEPROM not responding");
+    }
+    else if (block.header != SERVO_CONFIG_HEADER)
+    {
+        snprintf(line, sizeof(line), "None saved (header is 0x%04X, not 0x%04X)", block.header,
+                 SERVO_CONFIG_HEADER);
+        sendMessage(messages, line);
+    }
+    else
+    {
+        sendMessage(messages, "Leg  Joint  -90 deg  Centre  +90 deg");
+        for (size_t leg = 0; leg < LEG_COUNT; leg++)
+        {
+            for (size_t joint = 0; joint < JOINT_COUNT; joint++)
+            {
+                const ServoCalibration *calibration = &block.servos[leg][joint];
+                snprintf(line, sizeof(line), "%3u  %-5s  %7u  %6u  %7u",
+                         (unsigned)leg, JOINT_NAMES[joint], calibration->minus90_uS,
+                         calibration->center_uS, calibration->plus90_uS);
+                sendMessage(messages, line);
+            }
+        }
+    }
     sendMessage(messages, "");
 }
 
@@ -81,6 +116,7 @@ Fiber *dumpFiberHandler(Fiber *const fiber)
     MessageQueue const messages = fiber->state;
     dumpStates(messages);
     dumpCalibrations(messages);
+    dumpStoredCalibrations(messages);
 
     // The queue has already let go of this fiber, and nothing else will free it
     free(fiber);

@@ -16,4 +16,9 @@
 #define EEPROM_SDA 14
 #define EEPROM_SCL 15
 
+/*
+ * GPIO for the error LED, which is on while there's an error (see errors.h)
+ */
+#define ERROR_LED 22
+
 #endif

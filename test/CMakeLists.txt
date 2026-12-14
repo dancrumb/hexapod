@@ -70,11 +70,20 @@ add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c util
 add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c stubs/shift_register_host.c)
 
 add_host_test(test_dump test_dump.c fibers/dump.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c utils/stack.c
+    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c
+    calibration.c servo_config.c errors.c eeprom.c stubs/i2c_host.c)
+
+add_host_test(test_calibration test_calibration.c calibration.c servo_config.c errors.c eeprom.c stubs/i2c_host.c fibers/move_leg.c
+    fiber_queue.c utils/double-link-list.c utils/stack.c fibers/dump.c
     state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c)
 
 add_host_test(test_clamp test_clamp.c utils/clamp.c)
 
 add_host_test(test_eeprom test_eeprom.c eeprom.c stubs/i2c_host.c)
+
+add_host_test(test_servo_config test_servo_config.c servo_config.c eeprom.c errors.c stubs/i2c_host.c)
+
+add_host_test(test_errors test_errors.c errors.c)
 
 enable_testing()
 add_test(NAME joints COMMAND test_joints)
@@ -87,3 +96,6 @@ add_test(NAME dump COMMAND test_dump)
 add_test(NAME clamp COMMAND test_clamp)
 add_test(NAME servo_pulses COMMAND test_servo_pulses)
 add_test(NAME eeprom COMMAND test_eeprom)
+add_test(NAME servo_config COMMAND test_servo_config)
+add_test(NAME errors COMMAND test_errors)
+add_test(NAME calibration COMMAND test_calibration)
