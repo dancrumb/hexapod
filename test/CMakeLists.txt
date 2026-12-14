@@ -30,14 +30,19 @@ else()
     FetchContent_MakeAvailable(cmocka)
 endif()
 
-set(SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/..")
+set(SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/../src")
 
-# add_host_test(<name> <test source> <sources under test...>)
+# add_host_test(<name> <test source> <sources...>)
+# Each source is a path under src/, or under test/ if it starts with stubs/.
 function(add_host_test name test_source)
     add_executable(${name} "${CMAKE_CURRENT_LIST_DIR}/${test_source}"
         "${CMAKE_CURRENT_LIST_DIR}/stubs/pico_host.c")   # clock and GPIO state for the stubs
     foreach(src IN LISTS ARGN)
-        target_sources(${name} PRIVATE "${SRC_DIR}/${src}")
+        if(src MATCHES "^stubs/")
+            target_sources(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/${src}")
+        else()
+            target_sources(${name} PRIVATE "${SRC_DIR}/${src}")
+        endif()
     endforeach()
     target_include_directories(${name} PRIVATE
         "${CMAKE_CURRENT_LIST_DIR}/stubs"   # host stand-ins for pico/*.h
@@ -60,16 +65,16 @@ add_host_test(test_stack test_stack.c utils/stack.c)
 
 add_host_test(test_queue test_queue.c utils/queue.c)
 
-add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c servo_pulses.c test/stubs/shift_register_host.c)
+add_host_test(test_move_leg test_move_leg.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c servo_pulses.c stubs/shift_register_host.c)
 
-add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c test/stubs/shift_register_host.c)
+add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c stubs/shift_register_host.c)
 
 add_host_test(test_dump test_dump.c fibers/dump.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c utils/stack.c
-    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c test/stubs/shift_register_host.c)
+    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c)
 
 add_host_test(test_clamp test_clamp.c utils/clamp.c)
 
-add_host_test(test_eeprom test_eeprom.c eeprom.c test/stubs/i2c_host.c)
+add_host_test(test_eeprom test_eeprom.c eeprom.c stubs/i2c_host.c)
 
 enable_testing()
 add_test(NAME joints COMMAND test_joints)

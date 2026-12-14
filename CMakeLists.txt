@@ -35,44 +35,44 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(hexapod hexapod.c 
-    pins.h
-    utils/clamp.c
-    utils/clamp.h
-    joints.c
-    joints.h
-    utils/stack.c
-    utils/stack.h
-    utils/queue.c
-    utils/queue.h
-    utils/double-link-list.c
-    utils/double-link-list.h
-    fiber_queue.c
-    fiber_queue.h
-    fibers/move_leg.c
-    fibers/move_leg.h
-    fibers/console.h
-    fibers/console.c
-    servo_pulses.c
-    servo_pulses.h
-    uart_dma.h
-    uart_dma.c
-    shift_register/shift_register.c
-    shift_register/shift_register.h
-    state_machine/uart_state_machine.c
-    state_machine/uart_state_machine.h
-    state_machine/uart_states.c
-    state_machine/uart_states.h
-    fibers/uart_input.c
-    fibers/uart_input.h
-    fibers/dump.c
-    fibers/dump.h
-    eeprom.c
-    eeprom.h
+add_executable(hexapod src/hexapod.c
+    src/pins.h
+    src/utils/clamp.c
+    src/utils/clamp.h
+    src/joints.c
+    src/joints.h
+    src/utils/stack.c
+    src/utils/stack.h
+    src/utils/queue.c
+    src/utils/queue.h
+    src/utils/double-link-list.c
+    src/utils/double-link-list.h
+    src/fiber_queue.c
+    src/fiber_queue.h
+    src/fibers/move_leg.c
+    src/fibers/move_leg.h
+    src/fibers/console.h
+    src/fibers/console.c
+    src/servo_pulses.c
+    src/servo_pulses.h
+    src/uart_dma.h
+    src/uart_dma.c
+    src/shift_register/shift_register.c
+    src/shift_register/shift_register.h
+    src/state_machine/uart_state_machine.c
+    src/state_machine/uart_state_machine.h
+    src/state_machine/uart_states.c
+    src/state_machine/uart_states.h
+    src/fibers/uart_input.c
+    src/fibers/uart_input.h
+    src/fibers/dump.c
+    src/fibers/dump.h
+    src/eeprom.c
+    src/eeprom.h
 
     )
 
-pico_generate_pio_header(hexapod ${CMAKE_CURRENT_LIST_DIR}/shift_register/shift_register.pio)
+pico_generate_pio_header(hexapod ${CMAKE_CURRENT_LIST_DIR}/src/shift_register/shift_register.pio)
 
 pico_set_program_name(hexapod "hexapod")
 pico_set_program_version(hexapod "0.1")
@@ -96,9 +96,9 @@ target_link_libraries(hexapod
         pico_bootsel_via_double_reset)
         
         
-# Add the standard include files to the build
+# Headers are included by their path under src/
 target_include_directories(hexapod PRIVATE
-        ${CMAKE_CURRENT_LIST_DIR}
+        ${CMAKE_CURRENT_LIST_DIR}/src
 )
 
 pico_add_extra_outputs(hexapod)

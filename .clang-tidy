@@ -26,7 +26,7 @@ Checks: >
 # Pico's C library) nor glibc (the host tests') provides.
 
 # Only report problems in this project's own headers, not the Pico SDK or cmocka.
-HeaderFilterRegex: '^.*/hexapod/[^/]+\.h$'
+HeaderFilterRegex: '^.*/hexapod/src/[^/]+\.h$'
 
 WarningsAsErrors: ""
 
