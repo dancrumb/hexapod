@@ -42,8 +42,7 @@ int main()
     // Add the 6 fibers for moving the legs
     for (int i = 0; i < 6; i++)
     {
-        // disabling legs for now so i can test SM
-        // addFiber(fiberQueue, getLegFiber(i));
+        addFiber(fiberQueue, getLegFiber(i));
     }
     servoPulsesStart();
 
