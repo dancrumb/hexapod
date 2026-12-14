@@ -29,7 +29,7 @@ Queue *createQueue(void)
  *
  * @returns The added node, or NULL if the queue or node is NULL
  */
-QueueNode *enqueue(Queue *queue, QueueNode *node)
+QueueNode *enqueue(Queue *const queue, QueueNode *const node)
 {
     if (queue == NULL || node == NULL)
     {
@@ -61,7 +61,7 @@ QueueNode *enqueue(Queue *queue, QueueNode *node)
  *
  * @returns The removed node, or NULL if the queue is NULL or empty
  */
-QueueNode *dequeue(Queue *queue)
+QueueNode *dequeue(Queue *const queue)
 {
     if (queue == NULL)
     {
@@ -97,7 +97,7 @@ QueueNode *dequeue(Queue *queue)
  *
  * @returns The node, or NULL if the queue or node is NULL
  */
-QueueNode *requeue(Queue *queue, QueueNode *node)
+QueueNode *requeue(Queue *const queue, QueueNode *const node)
 {
     if (queue == NULL || node == NULL)
     {

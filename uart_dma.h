@@ -19,11 +19,11 @@
  *
  * @returns true if the transfer started, or false if one is already running on this UART
  */
-bool uart_dma_tx_init_and_send(uart_inst_t *uart, const uint8_t *tx_buf, size_t len);
+bool uart_dma_tx_init_and_send(uart_inst_t *const uart, const uint8_t *const tx_buf, size_t len);
 
 /**
  * @brief Whether a DMA transfer started by uart_dma_tx_init_and_send() is still running on this UART
  */
-bool uart_dma_tx_busy(uart_inst_t *uart);
+bool uart_dma_tx_busy(uart_inst_t *const uart);
 
 #endif

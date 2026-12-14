@@ -2,8 +2,7 @@
 #define CONSOLE_H
 #include "fiber_queue.h"
 #include "utils/queue.h"
-
-#define UART_ID uart0
+#include "uart.h"
 
 typedef struct ConsoleFiberState
 {
@@ -16,9 +15,9 @@ typedef char *MessageQueueEntry;
 
 typedef Queue *MessageQueue;
 
-Fiber *consoleFiberHandler(Fiber *fiber);
+Fiber *consoleFiberHandler(Fiber *const fiber);
 
-Fiber *createConsoleFiber(MessageQueue messageQueue);
+Fiber *createConsoleFiber(MessageQueue const messageQueue);
 
 MessageQueue createMessageQueue(void);
 
@@ -26,6 +25,6 @@ MessageQueue createMessageQueue(void);
  * Queues a copy of message for the console fiber to print, so the caller
  * keeps ownership of message and may reuse or free it immediately.
  */
-void sendMessage(MessageQueue messageQueue, const char *message);
+void sendMessage(MessageQueue const messageQueue, const char *const message);
 
 #endif

@@ -8,7 +8,7 @@
 /**
  * @brief Allocates a chunk of nodes and puts them all on the queue's spare list
  */
-static void growSpareNodes(FiberQueue *queue)
+static void growSpareNodes(FiberQueue *const queue)
 {
     FiberQueueNodeChunk *chunk = malloc(sizeof(FiberQueueNodeChunk));
     hard_assert(chunk != NULL);
@@ -29,7 +29,7 @@ static void growSpareNodes(FiberQueue *queue)
 /**
  * @brief Takes a node off the spare list, allocating another chunk if there are none
  */
-static Node *takeSpareNode(FiberQueue *queue)
+static Node *takeSpareNode(FiberQueue *const queue)
 {
     if (queue->spareNodes == NULL)
     {
@@ -46,7 +46,7 @@ static Node *takeSpareNode(FiberQueue *queue)
 /**
  * @brief Puts a node that's no longer in the list back on the spare list
  */
-static void returnSpareNode(FiberQueue *queue, Node *node)
+static void returnSpareNode(FiberQueue *const queue, Node *const node)
 {
     node->prev = NULL;
     node->data = NULL;
@@ -79,7 +79,7 @@ FiberQueue *createFiberQueue()
  *
  * @param queue The FiberQueue to destroy. NULL does nothing.
  */
-void destroyFiberQueue(FiberQueue *queue)
+void destroyFiberQueue(FiberQueue *const queue)
 {
     if (queue == NULL)
     {
@@ -103,7 +103,7 @@ void destroyFiberQueue(FiberQueue *queue)
  *
  * @returns A pointer to the new Fiber or NULL if the handler passed in was NULL
  */
-Fiber *createFiber(FiberHandler handler, void *initialState)
+Fiber *createFiber(FiberHandler const handler, void *const initialState)
 {
     if (handler == NULL)
     {
@@ -131,7 +131,7 @@ Fiber *createFiber(FiberHandler handler, void *initialState)
  *
  * @returns A pointer to the added Fiber, or NULL if the queue or fiber is NULL
  */
-Fiber *addFiber(FiberQueue *queue, Fiber *fiber)
+Fiber *addFiber(FiberQueue *const queue, Fiber *const fiber)
 {
     if (queue == NULL)
     {
@@ -160,7 +160,7 @@ Fiber *addFiber(FiberQueue *queue, Fiber *fiber)
  *
  * @returns a pointer to the next Fiber, or NULL if the queue is NULL or empty
  */
-Fiber *getFiber(FiberQueue *queue)
+Fiber *getFiber(FiberQueue *const queue)
 {
     if (queue == NULL)
     {

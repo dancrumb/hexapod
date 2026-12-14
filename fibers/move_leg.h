@@ -97,7 +97,7 @@ typedef JointState Legs[6][JOINT_COUNT];
  * An angle outside -π/2..π/2, beyond a tiny allowance for rounding, fails a
  * hard_assert: the servos can't reach it.
  */
-uint16_t mapAngleToPulseWidth(const ServoCalibration *calibration, double angle);
+uint16_t mapAngleToPulseWidth(const ServoCalibration *const calibration, double angle);
 
 /**
  * Moves a joint 1 µs towards its target if a full step period has passed
@@ -117,14 +117,14 @@ uint16_t mapAngleToPulseWidth(const ServoCalibration *calibration, double angle)
  * at its target or at SPEED_FULL, that its calibration has its ends either
  * side of its centre.
  */
-void stepJoint(JointState *joint, absolute_time_t now);
+void stepJoint(JointState *const joint, absolute_time_t now);
 
 /**
  * Fiber handler for a leg: steps each joint towards its target, then sets
  * the joint's servo pulse width to its new position. The pulses themselves
  * come from servo_pulses.c.
  */
-Fiber *moveLeg(Fiber *fiber);
+Fiber *moveLeg(Fiber *const fiber);
 
 /**
  * Sets up leg legNumber (0 to 5) with every joint centred and heading to -90°

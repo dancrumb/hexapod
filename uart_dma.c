@@ -36,12 +36,12 @@ static void uart_dma_irq_handler(void)
     }
 }
 
-bool uart_dma_tx_busy(uart_inst_t *uart)
+bool uart_dma_tx_busy(uart_inst_t *const uart)
 {
     return tx_channel[uart_get_index(uart)] >= 0;
 }
 
-bool uart_dma_tx_init_and_send(uart_inst_t *uart, const uint8_t *tx_buf, size_t len)
+bool uart_dma_tx_init_and_send(uart_inst_t *const uart, const uint8_t *const tx_buf, size_t len)
 {
     uint uart_index = uart_get_index(uart);
     if (tx_channel[uart_index] >= 0)

@@ -14,7 +14,7 @@ typedef struct
 } Stack;
 
 Stack *createStack();
-StackNode *push(Stack *stack, StackNode *node);
-StackNode *pop(Stack *stack);
+StackNode *push(Stack *const stack, StackNode *const node);
+StackNode *pop(Stack *const stack);
 
 #endif

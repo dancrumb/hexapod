@@ -10,7 +10,7 @@
 
 #define CONSOLE_MAX_SEND_ATTEMPTS 3
 
-Fiber *consoleFiberHandler(Fiber *fiber)
+Fiber *consoleFiberHandler(Fiber *const fiber)
 {
     if (fiber == NULL)
     {
@@ -70,23 +70,18 @@ Fiber *consoleFiberHandler(Fiber *fiber)
     return fiber;
 }
 
-Fiber *createConsoleFiber(MessageQueue messageQueue)
+Fiber *createConsoleFiber(MessageQueue const messageQueue)
 {
-    if (messageQueue == NULL)
-    {
-        messageQueue = createMessageQueue();
-    }
-
     ConsoleFiberState *fiberState = malloc(sizeof(ConsoleFiberState));
     hard_assert(fiberState != NULL);
-    fiberState->messages = messageQueue;
+    fiberState->messages = messageQueue != NULL ? messageQueue : createMessageQueue();
     fiberState->sending = NULL;
     fiberState->send_attempts = 0;
 
     return createFiber(consoleFiberHandler, fiberState);
 }
 
-void sendMessage(MessageQueue messageQueue, const char *message)
+void sendMessage(MessageQueue const messageQueue, const char *const message)
 {
     // Keep our own copy, so the caller can reuse or free its buffer straight away.
     // The console fiber frees the copy once it has printed it.

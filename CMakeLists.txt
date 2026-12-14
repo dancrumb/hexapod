@@ -59,6 +59,15 @@ add_executable(hexapod hexapod.c
     uart_dma.c
     shift_register/shift_register.c
     shift_register/shift_register.h
+    state_machine/uart_state_machine.c
+    state_machine/uart_state_machine.h
+    state_machine/uart_states.c
+    state_machine/uart_states.h
+    fibers/uart_input.c
+    fibers/uart_input.h
+    fibers/dump.c
+    fibers/dump.h
+
     )
 
 pico_generate_pio_header(hexapod ${CMAKE_CURRENT_LIST_DIR}/shift_register/shift_register.pio)
@@ -77,6 +86,13 @@ target_link_libraries(hexapod
 # Add the malloc library to the build
 target_link_libraries(hexapod
         pico_malloc)
+        
+target_compile_definitions(hexapod PRIVATE
+    PICO_BOOTSEL_VIA_DOUBLE_RESET_TIMEOUT_MS=500
+)
+target_link_libraries(hexapod
+        pico_bootsel_via_double_reset)
+        
         
 # Add the standard include files to the build
 target_include_directories(hexapod PRIVATE
