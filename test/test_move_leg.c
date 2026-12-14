@@ -27,6 +27,9 @@ static const ServoCalibration UNEVEN = {.minus90_uS = 600, .center_uS = 1400, .p
 static const ServoCalibration REVERSED = {.minus90_uS = 2400, .center_uS = 1500, .plus90_uS = 600};
 
 static const ServoCalibration *const CALIBRATIONS[] = {&DEFAULT, &UNEVEN, &REVERSED};
+
+/* A leg with the default calibration on every joint */
+static const ServoCalibration DEFAULT_LEG[JOINT_COUNT] = {DEFAULT, DEFAULT, DEFAULT};
 #define CALIBRATION_COUNT (sizeof(CALIBRATIONS) / sizeof(CALIBRATIONS[0]))
 
 /* The exact (unrounded) pulse width for an angle in degrees. */
@@ -380,7 +383,7 @@ static void test_get_leg_fiber_sets_up_leg(void **state)
     (void)state;
     for (int legNumber = 0; legNumber < 6; legNumber++)
     {
-        Fiber *fiber = getLegFiber(legNumber);
+        Fiber *fiber = getLegFiber(legNumber, DEFAULT_LEG);
         assert_non_null(fiber);
         JointState *leg = fiber->state;
         assert_non_null(leg);
@@ -403,18 +406,38 @@ static void test_get_leg_fiber_sets_up_leg(void **state)
 static void test_get_leg_fiber_gives_each_leg_its_own_state(void **state)
 {
     (void)state;
-    Fiber *first = getLegFiber(0);
-    Fiber *second = getLegFiber(1);
+    Fiber *first = getLegFiber(0, DEFAULT_LEG);
+    Fiber *second = getLegFiber(1, DEFAULT_LEG);
     assert_ptr_not_equal(first->state, second->state);
     free(first);
     free(second);
 }
 
+/* Each joint gets its own calibration, and starts at its calibrated centre. */
+static void test_get_leg_fiber_uses_the_calibrations(void **state)
+{
+    (void)state;
+    const ServoCalibration calibrations[JOINT_COUNT] = {DEFAULT, UNEVEN, REVERSED};
+    Fiber *fiber = getLegFiber(2, calibrations);
+    JointState *leg = fiber->state;
+
+    for (int j = 0; j < JOINT_COUNT; j++)
+    {
+        assert_memory_equal(&calibrations[j], &leg[j].calibration, sizeof(ServoCalibration));
+        assert_uint_equal(calibrations[j].center_uS, leg[j].current);
+        assert_uint_equal(calibrations[j].center_uS, leg[j].target);
+        assert_uint_equal(calibrations[j].center_uS, servoGetWidth(leg[j].pin));
+    }
+
+    free(fiber);
+    servoPulsesStop();
+}
+
 static void test_get_leg_fiber_rejects_bad_leg_numbers(void **state)
 {
     (void)state;
-    expect_assert_failure(getLegFiber(-1));
-    expect_assert_failure(getLegFiber(6));
+    expect_assert_failure(getLegFiber(-1, DEFAULT_LEG));
+    expect_assert_failure(getLegFiber(6, DEFAULT_LEG));
 }
 
 /*
@@ -427,7 +450,7 @@ static int set_up_leg(void **state)
 {
     (void)state;
     host_time_us = T0;
-    leg_fiber = getLegFiber(0);
+    leg_fiber = getLegFiber(0, DEFAULT_LEG);
     return 0;
 }
 
@@ -508,6 +531,7 @@ int main(void)
         cmocka_unit_test(test_step_leaves_pin_target_and_speed_alone),
         cmocka_unit_test(test_get_leg_fiber_sets_up_leg),
         cmocka_unit_test(test_get_leg_fiber_gives_each_leg_its_own_state),
+        cmocka_unit_test(test_get_leg_fiber_uses_the_calibrations),
         cmocka_unit_test(test_get_leg_fiber_rejects_bad_leg_numbers),
         leg_test(test_get_leg_fiber_attaches_servos),
         leg_test(test_move_leg_sets_servo_widths),

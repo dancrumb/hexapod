@@ -76,6 +76,10 @@ add_host_test(test_clamp test_clamp.c utils/clamp.c)
 
 add_host_test(test_eeprom test_eeprom.c eeprom.c stubs/i2c_host.c)
 
+add_host_test(test_servo_config test_servo_config.c servo_config.c eeprom.c errors.c stubs/i2c_host.c)
+
+add_host_test(test_errors test_errors.c errors.c)
+
 enable_testing()
 add_test(NAME joints COMMAND test_joints)
 add_test(NAME double_link_list COMMAND test_double_link_list)
@@ -87,3 +91,5 @@ add_test(NAME dump COMMAND test_dump)
 add_test(NAME clamp COMMAND test_clamp)
 add_test(NAME servo_pulses COMMAND test_servo_pulses)
 add_test(NAME eeprom COMMAND test_eeprom)
+add_test(NAME servo_config COMMAND test_servo_config)
+add_test(NAME errors COMMAND test_errors)

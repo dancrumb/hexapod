@@ -69,6 +69,10 @@ add_executable(hexapod src/hexapod.c
     src/fibers/dump.h
     src/eeprom.c
     src/eeprom.h
+    src/servo_config.c
+    src/servo_config.h
+    src/errors.c
+    src/errors.h
 
     )
 
