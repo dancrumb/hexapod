@@ -8,10 +8,15 @@ on:
 jobs:
   host-tests:
     runs-on: ubuntu-latest
+    # Fedora packages cmocka 2.x, so the tests build against it instead of
+    # CMake downloading and building cmocka.
+    container: fedora:44
     steps:
+      - name: Install build tools
+        run: dnf install -y --setopt=install_weak_deps=False cmake gcc make libcmocka-devel
+
       - uses: actions/checkout@v5
 
-      # Ubuntu packages cmocka 1.x, so CMake fetches and builds cmocka 2.0.2
       - name: Configure
         run: cmake -S test -B build-host
 
