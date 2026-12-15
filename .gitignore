@@ -5,3 +5,5 @@ build-host
 .vscode/c_cpp_properties.json
 schematic/.history
 schematic/~*
+
+.claude/worktrees
