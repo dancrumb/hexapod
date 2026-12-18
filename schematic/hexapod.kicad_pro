@@ -639,6 +639,36 @@
           "label": "Sim.Device",
           "name": "Sim.Device",
           "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Manufacturer_Part_Number",
+          "name": "Manufacturer_Part_Number",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Mouser Part Number",
+          "name": "Mouser Part Number",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Manufacturer_Name",
+          "name": "Manufacturer_Name",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Mouser Price/Stock",
+          "name": "Mouser Price/Stock",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Height",
+          "name": "Height",
+          "show": false
         }
       ],
       "filter_string": "",
@@ -715,7 +745,7 @@
         "uuid": "ac138a5d-6ad4-4cf9-8418-76adf6acb825"
       }
     ],
-    "used_designators": "#FLG1-9,#PWR1-27,A1,C1-10,D1-8,J1-13,L1-4,LED2,Q1-9,R1-31,RN1-12,SW1-3,U1-9",
+    "used_designators": "#FLG1-9,#PWR1-27,A1,C1-10,D1-7,J1-13,L1-4,LED2,Q1-8,R1-31,RN1-12,S1,SW1-3,U1-9",
     "variants": []
   },
   "sheets": [
