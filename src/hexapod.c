@@ -57,7 +57,7 @@ int main()
 
     addFiber(fiberQueue, createFiber(eventsFiber, NULL));
 
-    MessageQueue messageQueue = createMessageQueue();
+    MessageQueue *messageQueue = createMessageQueue();
     addFiber(fiberQueue, createConsoleFiber(messageQueue));
 
     StateMachine *sm = createUartStateMachine(messageQueue, fiberQueue);

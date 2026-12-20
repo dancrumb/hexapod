@@ -13,18 +13,18 @@ typedef struct ConsoleFiberState
 
 typedef char *MessageQueueEntry;
 
-typedef Queue *MessageQueue;
+typedef Queue MessageQueue;
 
 Fiber *consoleFiberHandler(Fiber *const fiber);
 
-Fiber *createConsoleFiber(MessageQueue const messageQueue);
+Fiber *createConsoleFiber(MessageQueue *const messageQueue);
 
-MessageQueue createMessageQueue(void);
+MessageQueue *createMessageQueue(void);
 
 /**
  * Queues a copy of message for the console fiber to print, so the caller
  * keeps ownership of message and may reuse or free it immediately.
  */
-void sendMessage(MessageQueue const messageQueue, const char *const message);
+void sendMessage(MessageQueue *const messageQueue, const char *const message);
 
 #endif

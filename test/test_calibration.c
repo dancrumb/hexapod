@@ -27,7 +27,7 @@
 static Queue messages;
 static char output[8192];
 
-void sendMessage(MessageQueue const messageQueue, const char *const message)
+void sendMessage(MessageQueue *const messageQueue, const char *const message)
 {
     assert_ptr_equal(&messages, messageQueue);
     assert_true(strlen(output) + strlen(message) + 2 <= sizeof output);

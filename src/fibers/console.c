@@ -70,7 +70,7 @@ Fiber *consoleFiberHandler(Fiber *const fiber)
     return fiber;
 }
 
-Fiber *createConsoleFiber(MessageQueue const messageQueue)
+Fiber *createConsoleFiber(MessageQueue *const messageQueue)
 {
     ConsoleFiberState *fiberState = malloc(sizeof(ConsoleFiberState));
     hard_assert(fiberState != NULL);
@@ -81,7 +81,7 @@ Fiber *createConsoleFiber(MessageQueue const messageQueue)
     return createFiber(consoleFiberHandler, fiberState);
 }
 
-void sendMessage(MessageQueue const messageQueue, const char *const message)
+void sendMessage(MessageQueue *const messageQueue, const char *const message)
 {
     // Keep our own copy, so the caller can reuse or free its buffer straight away.
     // The console fiber frees the copy once it has printed it.
@@ -97,9 +97,9 @@ void sendMessage(MessageQueue const messageQueue, const char *const message)
     enqueue(messageQueue, node);
 }
 
-MessageQueue createMessageQueue()
+MessageQueue *createMessageQueue()
 {
-    MessageQueue queue = (MessageQueue)createQueue();
+    MessageQueue *queue = createQueue();
     hard_assert(queue != NULL);
     return queue;
 }

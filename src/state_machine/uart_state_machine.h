@@ -30,12 +30,12 @@ typedef struct StateMachine
 {
     uint8_t current_state;
     Stack *stack;
-    MessageQueue messages;
+    MessageQueue *messages;
     /** Where handlers add fibers for work that a signal starts */
     FiberQueue *fiberQueue;
 } StateMachine;
 
-StateMachine *createUartStateMachine(MessageQueue const messages, FiberQueue *const fiberQueue);
+StateMachine *createUartStateMachine(MessageQueue *const messages, FiberQueue *const fiberQueue);
 void processSignal(StateMachine *const uart_state_machine_ptr, char signal);
 
 #endif // STATE_MACHINE_H
