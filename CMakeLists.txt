@@ -77,7 +77,8 @@ add_executable(hexapod src/hexapod.c
     src/calibration.h
     src/events/events.c
     src/events/events.h
-
+    src/utils/reset_chip.h
+    src/utils/reset_chip.c
     )
 
 pico_generate_pio_header(hexapod ${CMAKE_CURRENT_LIST_DIR}/src/shift_register/shift_register.pio)

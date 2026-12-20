@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-
 #include "pico/stdlib.h"
 #include "hardware/uart.h"
 #include "hardware/watchdog.h"
@@ -16,6 +15,7 @@
 #include "events/events.h"
 #include "state_machine/uart_state_machine.h"
 #include "shift_register/shift_register.h"
+#include "utils/reset_chip.h"
 #include <math.h>
 
 #define BAUD_RATE 115200
@@ -34,7 +34,7 @@ int main()
     errorsInit();
 
     // An EEPROM without saved calibrations gets the defaults saved to it.
-    // Reset to start again from them, before any servo moves.
+    // This function then resets the chip to start again from them, before any servo moves.
     eepromInit();
 
     // Initialize events early, in case some get fired during initialization
@@ -50,11 +50,7 @@ int main()
     ServoConfig servoConfig;
     if (!servoConfigLoad(servoConfig))
     {
-        watchdog_reboot(0, 0, 0);
-        while (true)
-        {
-            tight_loop_contents();
-        }
+        reset_chip();
     }
 
     // The servo signals come from the shift registers. They start cleared,
