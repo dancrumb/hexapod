@@ -6,6 +6,12 @@
     // Lint with clang-tidy (rules in .clang-tidy) on open/save
     "C_Cpp.codeAnalysis.clangTidy.enabled": true,
     "C_Cpp.codeAnalysis.runAutomatically": true,
+    // Take compiler flags from the builds, so linting doesn't depend on CMake
+    // Tools having configured. Firmware first: src/ files are in both.
+    "C_Cpp.default.compileCommands": [
+        "${workspaceFolder}/build/compile_commands.json",
+        "${workspaceFolder}/build/host-tests/compile_commands.json"
+    ],
     "cmake.showSystemKits": false,
     "cmake.options.statusBarVisibility": "hidden",
     "cmake.options.advanced": {
