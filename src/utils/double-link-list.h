@@ -16,6 +16,7 @@ typedef struct
 } DoublyLinkedList;
 
 DoublyLinkedList *createDLList();
+Node *createNode(void *data);
 Node *addNodeToTail(DoublyLinkedList *const list, Node *const node);
 Node *addNodeToHead(DoublyLinkedList *const list, Node *const node);
 Node *removeNode(DoublyLinkedList *const list, Node *const node);

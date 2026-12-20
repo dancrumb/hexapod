@@ -28,6 +28,7 @@ typedef struct
 } Queue;
 
 Queue *createQueue(void);
+QueueNode *createQueueNode(void *data);
 QueueNode *enqueue(Queue *const queue, QueueNode *const node);
 QueueNode *dequeue(Queue *const queue);
 QueueNode *requeue(Queue *const queue, QueueNode *const node);

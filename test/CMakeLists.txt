@@ -85,6 +85,8 @@ add_host_test(test_servo_config test_servo_config.c servo_config.c eeprom.c erro
 
 add_host_test(test_errors test_errors.c errors.c)
 
+add_host_test(test_events test_events.c events/events.c utils/double-link-list.c utils/queue.c)
+
 enable_testing()
 add_test(NAME joints COMMAND test_joints)
 add_test(NAME double_link_list COMMAND test_double_link_list)
@@ -99,3 +101,4 @@ add_test(NAME eeprom COMMAND test_eeprom)
 add_test(NAME servo_config COMMAND test_servo_config)
 add_test(NAME errors COMMAND test_errors)
 add_test(NAME calibration COMMAND test_calibration)
+add_test(NAME events COMMAND test_events)

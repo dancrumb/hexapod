@@ -13,6 +13,7 @@
 #include "servo_config.h"
 #include "eeprom.h"
 #include "errors.h"
+#include "events/events.h"
 #include "state_machine/uart_state_machine.h"
 #include "shift_register/shift_register.h"
 #include <math.h>
@@ -29,6 +30,8 @@ int main()
     uart_init(UART_ID, BAUD_RATE);
 
     errorsInit();
+
+    eventsInit();
 
     // An EEPROM without saved calibrations gets the defaults saved to it.
     // Reset to start again from them, before any servo moves.
@@ -50,6 +53,8 @@ int main()
     shiftRegisterOutputEnable(true);
 
     FiberQueue *fiberQueue = createFiberQueue();
+
+    addFiber(fiberQueue, createFiber(eventsFiber, NULL));
 
     MessageQueue messageQueue = createMessageQueue();
     addFiber(fiberQueue, createConsoleFiber(messageQueue));
