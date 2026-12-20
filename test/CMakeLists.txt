@@ -53,6 +53,9 @@ function(add_host_test name test_source)
     # (Deprecated in cmocka 2.0 in favour of AddressSanitizer, which needs the
     # libasan package installed.)
     target_compile_definitions(${name} PRIVATE UNIT_TESTING ALLOCATION_TESTING)
+    # Record which lines run, for the coverage targets in the top-level CMakeLists.txt
+    target_compile_options(${name} PRIVATE --coverage)
+    target_link_options(${name} PRIVATE --coverage)
 endfunction()
 
 add_host_test(test_joints test_joints.c joints.c)

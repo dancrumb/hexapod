@@ -37,6 +37,12 @@
     "cmake.generator": "Ninja",
     "cmake.cmakePath": "${userHome}/.pico-sdk/cmake/v4.3.4/bin/cmake",
     "cmake.ctest.testExplorerIntegrationEnabled": true,
+    // "Run Tests with Coverage" in the Test Explorer (needs lcov installed)
+    "cmake.preRunCoverageTarget": "coverage_reset",
+    "cmake.postRunCoverageTarget": "coverage_report",
+    "cmake.coverageInfoFiles": [
+        "${workspaceFolder}/build/coverage.info"
+    ],
     "C_Cpp.debugShortcut": false,
     "terminal.integrated.env.windows": {
         "PICO_SDK_PATH": "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1",
