@@ -12,6 +12,18 @@ DoublyLinkedList *createDLList()
     return list;
 }
 
+Node *createNode(void *data)
+{
+    Node *node = malloc(sizeof(Node));
+    hard_assert(node != NULL);
+
+    node->next = NULL;
+    node->prev = NULL;
+    node->data = data;
+
+    return node;
+}
+
 Node *addNodeToEmptyList(DoublyLinkedList *const list, Node *const node)
 {
     hard_assert(list->head == NULL);

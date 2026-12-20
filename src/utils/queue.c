@@ -19,6 +19,17 @@ Queue *createQueue(void)
     return queue;
 }
 
+QueueNode *createQueueNode(void *data)
+{
+    QueueNode *node = malloc(sizeof(QueueNode));
+    hard_assert(node != NULL);
+
+    node->data = data;
+    node->next = NULL;
+
+    return node;
+}
+
 /**
  * @brief Adds a node to the tail of the queue
  *

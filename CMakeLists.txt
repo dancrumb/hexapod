@@ -75,6 +75,8 @@ add_executable(hexapod src/hexapod.c
     src/errors.h
     src/calibration.c
     src/calibration.h
+    src/events/events.c
+    src/events/events.h
 
     )
 
