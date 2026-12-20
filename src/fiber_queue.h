@@ -69,9 +69,9 @@ typedef struct Fiber
 } Fiber;
 
 FiberQueue *createFiberQueue();
-void destroyFiberQueue(FiberQueue *const queue);
-Fiber *createFiber(FiberHandler const handler, void *const initialState);
-Fiber *addFiber(FiberQueue *const queue, Fiber *const fiber);
-Fiber *getFiber(FiberQueue *const queue);
+void destroyFiberQueue(FiberQueue *queue);
+Fiber *createFiber(FiberHandler handler, void *initialState);
+Fiber *addFiber(FiberQueue *queue, Fiber *fiber);
+Fiber *getFiber(FiberQueue *queue);
 
 #endif

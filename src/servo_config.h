@@ -34,7 +34,7 @@ typedef struct ServoConfigBlock
  * may not be SERVO_CONFIG_HEADER. Changes nothing, and returns false if the
  * EEPROM doesn't respond. eepromInit() must be called first.
  */
-bool servoConfigRead(ServoConfigBlock *const block);
+bool servoConfigRead(ServoConfigBlock *block);
 
 /**
  * Reads the servo calibrations from the EEPROM into config, and returns
