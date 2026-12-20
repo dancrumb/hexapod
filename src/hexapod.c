@@ -31,6 +31,7 @@ int main()
 
     errorsInit();
 
+    // Initialize events early, in case some get fired during initialization
     eventsInit();
 
     // An EEPROM without saved calibrations gets the defaults saved to it.
