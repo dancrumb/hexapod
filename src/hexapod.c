@@ -29,14 +29,24 @@ int main()
     gpio_set_function(17, GPIO_FUNC_UART);
     uart_init(UART_ID, BAUD_RATE);
 
-    errorsInit();
+    FiberQueue *fiberQueue = createFiberQueue();
 
-    // Initialize events early, in case some get fired during initialization
-    eventsInit();
+    errorsInit();
 
     // An EEPROM without saved calibrations gets the defaults saved to it.
     // Reset to start again from them, before any servo moves.
     eepromInit();
+
+    // Initialize events early, in case some get fired during initialization
+    eventsInit();
+    addFiber(fiberQueue, createFiber(eventsFiber, NULL));
+
+    MessageQueue *messageQueue = createMessageQueue();
+    addFiber(fiberQueue, createConsoleFiber(messageQueue));
+
+    StateMachine *sm = createUartStateMachine(messageQueue, fiberQueue);
+    addFiber(fiberQueue, createUartInputFiber(sm));
+
     ServoConfig servoConfig;
     if (!servoConfigLoad(servoConfig))
     {
@@ -52,17 +62,6 @@ int main()
     // pulses start.
     shiftRegisterInit();
     shiftRegisterOutputEnable(true);
-
-    FiberQueue *fiberQueue = createFiberQueue();
-
-    addFiber(fiberQueue, createFiber(eventsFiber, NULL));
-
-    MessageQueue *messageQueue = createMessageQueue();
-    addFiber(fiberQueue, createConsoleFiber(messageQueue));
-
-    StateMachine *sm = createUartStateMachine(messageQueue, fiberQueue);
-
-    addFiber(fiberQueue, createUartInputFiber(sm));
 
     // Add the 6 fibers for moving the legs
     for (int i = 0; i < 6; i++)
