@@ -43,6 +43,14 @@
     "cmake.coverageInfoFiles": [
         "${workspaceFolder}/build/coverage.info"
     ],
+    // Coverage Gutters marks the lines in the editor. After a new run, switch to
+    // another file and back to refresh the marks in a file that's already open.
+    // VS Code's own marks go missing when the Python extension is in the same run.
+    "coverage-gutters.coverageBaseDir": "build",
+    "coverage-gutters.coverageFileNames": [
+        "coverage.info"
+    ],
+    "coverage-gutters.watchOnActivate": true,
     "C_Cpp.debugShortcut": false,
     "terminal.integrated.env.windows": {
         "PICO_SDK_PATH": "${env:USERPROFILE}/.pico-sdk/sdk/2.3.1",
