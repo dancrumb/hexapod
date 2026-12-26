@@ -8633,10 +8633,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "c6c3cd6e-6e1d-4b63-ace9-840444a9d5ec")
+			(uuid "c6c3cd6e-6e1d-4b63-ace9-840444a9d5ed")
 		)
 		(pin "2"
-			(uuid "71569f15-d850-45de-8a5b-9531c2b58284")
+			(uuid "71569f15-d850-45de-8a5b-9531c2b58285")
 		)
 		(instances
 			(project "hexapod"
@@ -9021,10 +9021,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "c6c3cd6e-6e1d-4b63-ace9-840444a9d5ec")
+			(uuid "c6c3cd6e-6e1d-4b63-ace9-840444a9d5ee")
 		)
 		(pin "2"
-			(uuid "71569f15-d850-45de-8a5b-9531c2b58284")
+			(uuid "71569f15-d850-45de-8a5b-9531c2b58286")
 		)
 		(instances
 			(project "hexapod"
@@ -9914,7 +9914,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_THT:D_DO-27_P12.70mm_Horizontal"
+		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
 			(at 182.88 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -10626,10 +10626,10 @@
 			)
 		)
 		(pin "2"
-			(uuid "bc5e92f0-6766-46da-a89d-0bcc8cad7ac4")
+			(uuid "bc5e92f0-6766-46da-a89d-0bcc8cad7ac5")
 		)
 		(pin "1"
-			(uuid "6d32abbf-0e6d-4718-8065-ef044271b772")
+			(uuid "6d32abbf-0e6d-4718-8065-ef044271b773")
 		)
 		(instances
 			(project "hexapod"
@@ -11002,7 +11002,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "6eb7545d-d3f8-4bbc-95f1-ccfae8e040a5")
+			(uuid "6eb7545d-d3f8-4bbc-95f1-ccfae8e040a6")
 		)
 		(instances
 			(project "hexapod"
@@ -11212,7 +11212,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_THT:D_DO-27_P12.70mm_Horizontal"
+		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
 			(at 199.39 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -12608,7 +12608,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "6eb7545d-d3f8-4bbc-95f1-ccfae8e040a5")
+			(uuid "6eb7545d-d3f8-4bbc-95f1-ccfae8e040a7")
 		)
 		(instances
 			(project "hexapod"

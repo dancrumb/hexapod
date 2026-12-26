@@ -1168,7 +1168,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-8_W7.62mm"
+		(property "Footprint" "Package_DIP:DIP-8_W7.62mm_Socket"
 			(at 144.78 85.09 0)
 			(hide yes)
 			(show_name no)

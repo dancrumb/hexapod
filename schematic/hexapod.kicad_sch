@@ -6962,7 +6962,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-40_W25.4mm_Socket"
+		(property "Footprint" "Module:RaspberryPi_Pico_Common_THT"
 			(at 227.33 118.11 0)
 			(hide yes)
 			(show_name no)
