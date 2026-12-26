@@ -1,0 +1,9 @@
+(version 1)
+(rule "High current width"
+  (severity warning)
+  (condition "A.NetClass == 'High Current'")
+  (constraint track_width (min 5mm)))
+(rule "Buck width"
+  (severity warning)
+  (condition "A.NetClass == 'Buck'")
+  (constraint track_width (min 2mm)))

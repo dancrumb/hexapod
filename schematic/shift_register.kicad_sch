@@ -4517,10 +4517,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "5bb423bd-4c56-461c-92bb-c9ee2396cee4")
+			(uuid "5bb423bd-4c56-461c-92bb-c9ee2396cee5")
 		)
 		(pin "2"
-			(uuid "2ae80683-2f40-4138-b711-eaa884baf52d")
+			(uuid "2ae80683-2f40-4138-b711-eaa884baf52e")
 		)
 		(instances
 			(project "hexapod"
@@ -4999,7 +4999,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 			(at 183.388 139.7 90)
 			(hide yes)
 			(show_name no)
@@ -5033,10 +5033,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "5bb423bd-4c56-461c-92bb-c9ee2396cee4")
+			(uuid "5bb423bd-4c56-461c-92bb-c9ee2396cee6")
 		)
 		(pin "2"
-			(uuid "2ae80683-2f40-4138-b711-eaa884baf52d")
+			(uuid "2ae80683-2f40-4138-b711-eaa884baf52f")
 		)
 		(instances
 			(project "hexapod"
@@ -5439,7 +5439,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 			(at 180.848 139.7 90)
 			(hide yes)
 			(show_name no)
@@ -5521,7 +5521,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 			(at 185.928 139.7 90)
 			(hide yes)
 			(show_name no)
@@ -5555,10 +5555,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "5bb423bd-4c56-461c-92bb-c9ee2396cee4")
+			(uuid "5bb423bd-4c56-461c-92bb-c9ee2396cee7")
 		)
 		(pin "2"
-			(uuid "2ae80683-2f40-4138-b711-eaa884baf52d")
+			(uuid "2ae80683-2f40-4138-b711-eaa884baf530")
 		)
 		(instances
 			(project "hexapod"
