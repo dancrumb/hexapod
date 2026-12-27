@@ -4,14 +4,23 @@
 #include <stdint.h>
 
 /**
- * The error states the hexapod is in, as a 32-bit mask with one bit per
- * error. While any bit is set, the error LED (ERROR_LED in pins.h) is on.
+ * The error states the hexapod is in, as a 32-bit mask. Each error has one
+ * bit, except ERROR_LOW_CELL, which has two. While any bit is set, the error
+ * LED (ERROR_LED in pins.h) is on.
  */
 
 /**
  * The EEPROM is missing, or didn't respond to a read or a write
  */
 #define ERROR_EEPROM 0x00000001u
+
+/**
+ * Two bits that hold the number of the battery cell with a low voltage, 1 to
+ * 3, or 0 if none is low. If several are, it's the lowest (see
+ * fibers/battery.h).
+ */
+#define ERROR_LOW_CELL_SHIFT 1u
+#define ERROR_LOW_CELL_MASK (3u << ERROR_LOW_CELL_SHIFT)
 
 /**
  * Sets up the error LED's pin, off. Call it before setting an error.

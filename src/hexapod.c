@@ -8,6 +8,7 @@
 #include "fibers/move_leg.h"
 #include "fibers/console.h"
 #include "fibers/uart_input.h"
+#include "fibers/battery.h"
 #include "servo_pulses.h"
 #include "servo_config.h"
 #include "eeprom.h"
@@ -49,6 +50,8 @@ int main()
 
     StateMachine *sm = createUartStateMachine(messageQueue, fiberQueue);
     addFiber(fiberQueue, createUartInputFiber(sm));
+
+    addFiber(fiberQueue, createBatteryFiber());
 
     ServoConfig servoConfig;
     if (!servoConfigLoad(servoConfig))
