@@ -7,20 +7,19 @@
 #include "fiber_queue.h"
 
 /**
- * We're using SG90 servos:
+ * The calibration a servo has until its own is saved.
  *
- * Frequency & Period: 50 Hz (20 ms / 20,000 µs cycle time).
- * Standard Pulse Widths: 1.0 ms (1,000 µs) to 2.0 ms (2,000 µs), which equals a 5% to 10% duty cycle at 50 Hz.
- * Extended Pulse Widths: Often 0.5 ms (500 µs) to 2.5 ms (2,500 µs)—roughly 2.5% to 12.5% duty cycle—on many 9g servos to reach full mechanical travel.
- * Center / Neutral: 1.5 ms (1,500 µs), or a 7.5% duty cycle at 50 Hz.
- *
- * It rotates at a speed of 0.1s/60° or 600°/s
- *
- * 180° range (which we'll take as ±90°)
+ * We're using MG995 servos, which take a pulse every 20 ms (50 Hz) and are
+ * centred at about 1500 µs. Sources disagree on how far they turn (120° or
+ * 180°) and on the widths that reach the ends. So these defaults are
+ * provisional: they keep to the standard 1000 to 2000 µs, to avoid driving a
+ * servo into its end stop. Until a joint is calibrated, its ±90° positions
+ * may fall short of 90°. Calibration can widen them, up to
+ * SERVO_MIN_WIDTH_uS and SERVO_MAX_WIDTH_uS (servo_pulses.h).
  */
-static const uint16_t MINUS90_uS = 500;
+static const uint16_t MINUS90_uS = 1000;
 static const uint16_t CENTER_POINT_uS = 1500; // this is our 0°
-static const uint16_t PLUS90_uS = 2500;
+static const uint16_t PLUS90_uS = 2000;
 
 /**
  * The joints on a leg, used to index Legs[legNumber]. The servos are wired
@@ -44,7 +43,7 @@ typedef enum JointSpeed
     SPEED_SLOW,   // 180° in 8 s
     SPEED_NORMAL, // 180° in 4 s
     SPEED_FAST,   // 180° in 2 s
-    SPEED_FULL,   // as fast as the servo can go (about 180° in 0.3 s)
+    SPEED_FULL,   // as fast as the servo can go (about 180° in 0.5 s)
     JOINT_SPEED_COUNT
 } JointSpeed;
 
