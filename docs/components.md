@@ -1,6 +1,6 @@
 # Component requirements
 
-What to check when buying or replacing parts for the hexapod v1 board (`6e09634`). Values and ratings come from the schematic, and other limits from the datasheets. If you change a part in the schematic, update this too.
+What to check when buying or replacing parts for the hexapod v1 board (`46333b7`). Values and ratings come from the schematic, and other limits from the datasheets. Every part on the board is listed. Those whose schematic entry gives no rating or tolerance, and that have no special requirement, are under [Unrated parts](#unrated-parts). If you change a part in the schematic, update this too.
 
 "Pack" is the 3-cell LiPo: 12.6 V when full.
 
@@ -12,10 +12,8 @@ All are axial, in a 6.3 × 2.5 mm body (DIN0207) with 10.16 mm between leads.
 |---|---|---|---|
 | **R36–R41** | 100K, 240K, 220K, 120K, 330K, 100K | **1% or better** | Dividers for measuring the cell voltages. See [below](#cell-voltage-accuracy). The schematic doesn't state this. |
 | R12, R13 | 3K01, 1K | 1% | Set the 5 V rail (4.93 V nominal). The LM2576 datasheet recommends metal film. |
-| R14, R23–R27 | 10K | 1/4 W | As marked on the schematic. |
-| R15, R16 | 0.33R | Fit both | In parallel, in series with the 5 V rail. With only one, the voltage drop doubles. |
-| R3, R4 | 2K | | I2C pull-ups for the EEPROM at 400 kHz. |
-| All others | See schematic | No special requirement recorded | |
+| R14, R23–R27 | 10K | 1/4 W | Pull the servo signals for legs 0 and 4 low until the firmware starts, as RN7 and RN8 do for the rest. |
+| R15, R16 | 0.33R | At least 1/4 W, and fit both | In parallel, in series with the 5 V rail. At L3's 1.5 A limit each takes 0.19 W. One on its own would take 0.74 W. |
 
 ### Cell voltage accuracy
 
@@ -49,7 +47,6 @@ The two kinds aren't interchangeable, even at the same value.
 | C16–C18 | 470 µF | 16 V, **low ESR**, 10 mm diameter, 5 mm pitch | Servo rail, for the current surges as servos start. |
 | C1 | 4.7 µF | 25 V or more, 5 mm diameter, 2 mm pitch | Connects to the pack. The schematic says 27 V, which isn't a standard rating. |
 | C7–C9 | 1 µF | 20 V or more, 7.5 mm pitch, body up to 9 × 3.2 mm | Filter the cell voltage monitors. |
-| C2, C3, C10, C11, C13–C15 | 100 nF | 7.5 mm pitch, body up to 9 × 3.2 mm | Decoupling, and smoothing for the ADC inputs. |
 
 ## Inductors
 
@@ -66,12 +63,8 @@ The footprints are specific to these parts.
 |---|---|---|---|
 | D1 | 1N5822 | Schottky, 3 A, 40 V | LM2576 catch diode. The datasheet needs at least 1.25 × the input voltage and 1.2 × the load current. |
 | D4 | 1N5817 | Schottky | Stops USB power feeding back into the 5 V rail. Its low voltage drop matters. |
-| D3, D6 | 1N4148 | | |
-| DZ1 | 3.3 V Zener | DO-41 | Part of the fault latch. |
-| DZ2 | 10 V Zener | DO-41 | Keeps Q4's gate within its ±20 V limit. |
 | D2 | Red LED, 3 mm | Forward voltage well under 3.3 V, so red and not blue or white | ERROR LED, driven from a 3.3 V pin through 470R. |
-| LED1 | Green LED, 3 mm | | POWER LED. |
-| LED2 | Red LED, 3 mm | Keep it red | FAULT LED. It's part of the fault latch, so its forward voltage affects how the latch works. |
+| LED2 | Red LED, 3 mm | Keep it red, and choose one that's bright at low current | FAULT LED. It only gets about 0.2 mA. It's part of the fault latch, so its forward voltage affects how the latch works. |
 
 ## Transistors
 
@@ -89,20 +82,62 @@ The footprints are specific to these parts.
 | U2 | LM2576T-ADJ | Adjustable version, TO-220-5 | R12 and R13 set the voltage. |
 | U3 | 24LC02B | **Not 24LC00**, DIP-8 | The firmware needs 110 bytes and 8-byte pages. The 24LC00 only holds 16 bytes, and the schematic's datasheet link goes to it by mistake. |
 | U6–U8 | MCP101-315D | **All of the part number matters**, TO-92 | MCP**101**: active-high output (the MCP100 is active-low). **315**: trips at 3.0 to 3.15 V. **D**: the board's pin order (H has two pins swapped). |
-| A1 | Pico 2 W | | The firmware is built for it. |
+| A1 | Pico 2 W | Not the original Pico | The firmware is built for the Pico 2 W. |
 
 ## Switches, fuse and connectors
 
 | Parts | Value | Requirement | Why |
 |---|---|---|---|
-| SW1, SW2 | Omron B3F-50xx | | Reset, and clear fault. |
+| SW1, SW2 | Omron B3F-50xx | The footprint is for this series | Reset, and clear fault. |
 | SW3 | C&K 7401L40Y9CGE | 4PDT, on-on | Power switch. The footprint is specific to it. |
 | F1 | 10 A | ATO blade, 32 V | Main battery fuse. |
 | J11 | JST XH, 4-pin | 2.5 mm pitch, B4B-XH-A | Balance lead. |
-| J12 | Deans Ultra Plug, female | | Battery. |
+| J12 | Deans Ultra Plug, female | The footprint is specific to it | Battery. |
 | J3, J13 | Phoenix MKDS 3/2-5.08 | 5.08 mm pitch | Step-down module input and output. |
 | J1, J10, J14–J29 | 3-pin header | 2.54 mm pitch | Servos. |
 | J2 | 4-pin header | 2.54 mm pitch. **3.3 V signals only** | UART. A 5 V serial adapter could damage the Pico. |
+
+## Unrated parts
+
+The schematic gives these a value but no rating or tolerance. The loads below are worked out from the circuit with a full pack, so choose parts rated above them.
+
+### Resistors
+
+Each takes far less than 1/4 W, so ordinary 1/4 W, 5% parts will do.
+
+| Parts | Value | What it does |
+|---|---|---|
+| R1 | 10K | Holds the shift register outputs off until the firmware starts |
+| R2, R5, R6 | 47K | Connect Q5, Q6 and Q7 to the FAULT line |
+| R3, R4 | 2K | I2C pull-ups for the EEPROM |
+| R7, R8, R9 | 100K | Connect the voltage monitors (U6–U8) to Q5, Q6 and Q7 |
+| R10 | 100K | Holds the FAULT line at the pack voltage when there's no fault |
+| R11 | 100K | Pulls Q4's gate down, to turn it on |
+| R17 | 100K | Pulls the fault latch's sense line to ground |
+| R18 | 10K | Limits the POWER LED's current |
+| R19 | 470K | Discharges C1 |
+| R20 | 1M | Connects C1 to Q1, for the fault latch's power-on reset |
+| R21 | 47K | Connects the latch's sense line to Q3 |
+| R22 | 100K | Connects Q3 to the FAULT line |
+| R28 | 100K | Holds Q8 off when the power switch is off |
+| R29 | 10K | Connects Q8's gate to the power switch |
+| R30 | 470R | Limits the ERROR LED's current |
+| R31, R32, R33 | 1K | Filter the voltage monitors' supplies, with C7–C9 |
+| R34 | 47K | Connects D3 to Q9's base |
+| R35 | 100K | Pulls the top balance tap to ground when the balance lead is unplugged |
+
+### Other parts
+
+| Parts | Value | Size | Has to handle | What it does |
+|---|---|---|---|---|
+| C2, C3, C10 | 100 nF | 7.5 mm pitch, body up to 9 × 3.2 mm | 5 V | Decouple the 5 V rail |
+| C11 | 100 nF | As above | 3.3 V | Decouples the EEPROM |
+| C13, C14, C15 | 100 nF | As above | 3 V | Smooth the ADC inputs |
+| D3 | 1N4148 | DO-35 | Under 1 mA | Detects an unplugged balance lead, with Q9 |
+| D6 | 1N4148 | DO-35 | 12.6 V | Discharges C1 at power-off, for the latch's reset |
+| DZ1 | 3.3 V Zener | DO-41 | About 0.2 mA | Part of the fault latch |
+| DZ2 | 10 V Zener | DO-41 | Under 0.1 mA | Keeps Q4's gate within its ±20 V limit |
+| LED1 | Green, 3 mm | | About 1 mA | POWER LED |
 
 ## Off-board parts
 
