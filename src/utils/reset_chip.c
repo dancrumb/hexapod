@@ -1,4 +1,4 @@
-#include "reset_chip.h";
+#include "reset_chip.h"
 #include "hardware/watchdog.h"
 
 void reset_chip(void)
