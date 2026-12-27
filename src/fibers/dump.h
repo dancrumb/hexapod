@@ -13,7 +13,7 @@
  * shows the same moment, then frees itself and leaves the fiber queue.
  * Reading the EEPROM blocks for about 3 ms.
  */
-Fiber *createDumpFiber(MessageQueue const messages);
+Fiber *createDumpFiber(MessageQueue *const messages);
 
 Fiber *dumpFiberHandler(Fiber *const fiber);
 

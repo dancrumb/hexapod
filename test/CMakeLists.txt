@@ -53,6 +53,9 @@ function(add_host_test name test_source)
     # (Deprecated in cmocka 2.0 in favour of AddressSanitizer, which needs the
     # libasan package installed.)
     target_compile_definitions(${name} PRIVATE UNIT_TESTING ALLOCATION_TESTING)
+    # Record which lines run, for the coverage targets in the top-level CMakeLists.txt
+    target_compile_options(${name} PRIVATE --coverage)
+    target_link_options(${name} PRIVATE --coverage)
 endfunction()
 
 add_host_test(test_joints test_joints.c joints.c)
@@ -71,11 +74,12 @@ add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c stubs/shift_r
 
 add_host_test(test_dump test_dump.c fibers/dump.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c utils/stack.c
     state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c
-    calibration.c servo_config.c errors.c eeprom.c stubs/i2c_host.c)
+    calibration.c servo_config.c errors.c eeprom.c stubs/i2c_host.c stubs/reset_chip_host.c)
 
 add_host_test(test_calibration test_calibration.c calibration.c servo_config.c errors.c eeprom.c stubs/i2c_host.c fibers/move_leg.c
     fiber_queue.c utils/double-link-list.c utils/stack.c fibers/dump.c
-    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c)
+    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c
+    stubs/reset_chip_host.c)
 
 add_host_test(test_clamp test_clamp.c utils/clamp.c)
 

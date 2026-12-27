@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "utils/reset_chip.h"
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
 #include "utils/stack.h"
@@ -12,6 +12,12 @@
 // Ctrl+D goes back one step
 #define BACK '\004'
 
+/**
+ * Pushes a signal to the SM stack
+ *
+ * This gives us a way to record the history of signals that got us to our current state. This
+ * information can be used to control any transition, entry, or exit functions
+ */
 void push_signal(StateMachine *const sm, char signal, const State *const state)
 {
     (void)state; // unused, but required by the transition_handler signature
@@ -149,7 +155,7 @@ void reset(StateMachine *const sm, char signal, const State *const state)
     (void)signal;
     (void)state;
     (void)sm;
-    watchdog_reboot(0, 0, 0);
+    reset_chip();
 }
 
 void dump(StateMachine *const sm, char signal, const State *const state)

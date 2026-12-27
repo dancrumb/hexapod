@@ -34,7 +34,7 @@ void eepromInit(void);
  * Returns false if the chip doesn't respond, and data may then be partly
  * filled.
  */
-bool eepromRead(size_t address, void *const data, size_t length);
+bool eepromRead(size_t address, void *data, size_t length);
 
 /**
  * Writes length bytes from data, starting at address, and waits for the
@@ -44,6 +44,6 @@ bool eepromRead(size_t address, void *const data, size_t length);
  * page in time. The pages before that one have been written, but that one
  * and the rest may hold old data, new data or a mix.
  */
-bool eepromWrite(size_t address, const void *const data, size_t length);
+bool eepromWrite(size_t address, const void *data, size_t length);
 
 #endif

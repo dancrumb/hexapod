@@ -69,7 +69,7 @@ void processSignal(StateMachine *const uart_state_machine_ptr, char signal)
     sendMessage(uart_state_machine_ptr->messages, msg);
 }
 
-StateMachine *createUartStateMachine(MessageQueue const messages, FiberQueue *const fiberQueue)
+StateMachine *createUartStateMachine(MessageQueue *const messages, FiberQueue *const fiberQueue)
 {
     StateMachine *uart_state_machine_ptr = malloc(sizeof(StateMachine));
     if (!uart_state_machine_ptr)

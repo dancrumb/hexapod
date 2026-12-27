@@ -18,12 +18,12 @@ typedef enum CalibrationPoint
 /**
  * A joint's pulse width, in µs, for one of its calibration points
  */
-uint16_t calibrationWidth(const JointState *const joint, CalibrationPoint point);
+uint16_t calibrationWidth(const JointState *joint, CalibrationPoint point);
 
 /**
  * Sends the joint to one of its calibration points.
  */
-void calibrationMoveTo(JointState *const joint, CalibrationPoint point);
+void calibrationMoveTo(JointState *joint, CalibrationPoint point);
 
 /**
  * Changes one of a joint's calibration points by deltaUs, then sends the
@@ -33,7 +33,7 @@ void calibrationMoveTo(JointState *const joint, CalibrationPoint point);
  * stays within the servo's range (SERVO_MIN_WIDTH_uS to SERVO_MAX_WIDTH_uS)
  * and on its side of the centre, and the centre stays between the ends.
  */
-void calibrationAdjust(JointState *const joint, CalibrationPoint point, int deltaUs);
+void calibrationAdjust(JointState *joint, CalibrationPoint point, int deltaUs);
 
 /**
  * Saves every joint's calibration to the EEPROM, for servoConfigLoad() to

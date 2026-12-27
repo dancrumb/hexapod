@@ -79,6 +79,8 @@ void on(EventType type, EventHandler handler)
     hard_assert(handler != NULL);
 
     DoublyLinkedList *handlerList = handlers[type];
+    hard_assert(handlerList != NULL); // NULL until eventsInit() has run
+
     addNodeToTail(handlerList, createNode(handler));
 }
 
@@ -87,11 +89,12 @@ void fire(Event event)
     EventType type = event.type;
     hard_assert(type < EVENT_COUNT);
 
+    Queue *eventList = events[type];
+    hard_assert(eventList != NULL); // NULL until eventsInit() has run
+
     Event *_event = malloc(sizeof(Event));
     hard_assert(_event != NULL);
     *_event = event;
-
-    Queue *eventList = events[type];
     enqueue(eventList, createQueueNode(_event));
 
     EVENTS_FIRED = set_bit(EVENTS_FIRED, type);

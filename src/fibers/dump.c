@@ -23,7 +23,7 @@ static const char *const SPEED_NAMES[JOINT_SPEED_COUNT] = {
     [SPEED_FULL] = "full",
 };
 
-static void dumpStates(MessageQueue const messages)
+static void dumpStates(MessageQueue *const messages)
 {
     char line[LINE_SIZE];
 
@@ -44,7 +44,7 @@ static void dumpStates(MessageQueue const messages)
     }
 }
 
-static void dumpCalibrations(MessageQueue const messages)
+static void dumpCalibrations(MessageQueue *const messages)
 {
     char line[LINE_SIZE];
 
@@ -64,7 +64,7 @@ static void dumpCalibrations(MessageQueue const messages)
     }
 }
 
-static void dumpStoredCalibrations(MessageQueue const messages)
+static void dumpStoredCalibrations(MessageQueue *const messages)
 {
     char line[LINE_SIZE];
     ServoConfigBlock block;
@@ -99,7 +99,7 @@ static void dumpStoredCalibrations(MessageQueue const messages)
     sendMessage(messages, "");
 }
 
-Fiber *createDumpFiber(MessageQueue const messages)
+Fiber *createDumpFiber(MessageQueue *const messages)
 {
     hard_assert(messages != NULL);
 
@@ -113,7 +113,7 @@ Fiber *dumpFiberHandler(Fiber *const fiber)
         return NULL;
     }
 
-    MessageQueue const messages = fiber->state;
+    MessageQueue *const messages = fiber->state;
     dumpStates(messages);
     dumpCalibrations(messages);
     dumpStoredCalibrations(messages);
