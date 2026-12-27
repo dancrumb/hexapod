@@ -8,3 +8,4 @@ I'll have a second controller for directing the legs, based on input from an RC 
 
 Schematics and PBC layouts for the various boards are developed with Kicad.
 
+See [docs/components.md](docs/components.md) for what to check when buying parts for the board.
