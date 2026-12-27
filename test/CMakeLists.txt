@@ -86,6 +86,8 @@ add_host_test(test_servo_config test_servo_config.c servo_config.c eeprom.c erro
 
 add_host_test(test_errors test_errors.c errors.c)
 
+add_host_test(test_battery test_battery.c fibers/battery.c errors.c fiber_queue.c utils/double-link-list.c)
+
 add_host_test(test_events test_events.c events/events.c utils/double-link-list.c utils/queue.c)
 
 enable_testing()
@@ -103,3 +105,4 @@ add_test(NAME servo_config COMMAND test_servo_config)
 add_test(NAME errors COMMAND test_errors)
 add_test(NAME calibration COMMAND test_calibration)
 add_test(NAME events COMMAND test_events)
+add_test(NAME battery COMMAND test_battery)

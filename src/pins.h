@@ -21,4 +21,12 @@
  */
 #define ERROR_LED 22
 
+/*
+ * GPIOs for the LiPo's balance taps, on ADC inputs 0 to 2, each through a
+ * divider. S0 is the whole pack, S1 the lower two cells and S2 the lowest.
+ */
+#define BATTERY_S0 26
+#define BATTERY_S1 27
+#define BATTERY_S2 28
+
 #endif
