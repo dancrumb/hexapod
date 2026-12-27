@@ -27,6 +27,9 @@ int main()
     // Move UART
     gpio_set_function(16, GPIO_FUNC_UART);
     gpio_set_function(17, GPIO_FUNC_UART);
+    // Hold RX at its idle level when nothing is plugged into the UART header,
+    // so that noise isn't read as key presses
+    gpio_pull_up(17);
     uart_init(UART_ID, BAUD_RATE);
 
     errorsInit();
