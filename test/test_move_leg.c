@@ -152,7 +152,7 @@ static void test_monotonic_in_angle(void **state)
  * passed since lastStep. Each half of a joint's range (centre to end) is
  * 90°, so the period is half the speed's 180° sweep time divided by the µs
  * in that half, rounded to the nearest µs. PERIOD_* are for the DEFAULT
- * calibration, whose halves are both 1000 µs.
+ * calibration, whose halves are both 500 µs.
  */
 #define PERIOD_FOR(sweep_us, half_us) (((sweep_us) / 2 + (half_us) / 2) / (half_us))
 #define DEFAULT_HALF_uS (CENTER_POINT_uS - MINUS90_uS)

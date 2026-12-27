@@ -28,12 +28,13 @@
  */
 
 /**
- * SG90 servos expect one pulse every 20 ms
+ * Servos expect one pulse every 20 ms
  */
 #define SERVO_CYCLE_uS 20000
 
 /**
- * The widest range of pulse widths an SG90 accepts (its extended range)
+ * The widest range of pulse widths we'll send. It can be more than a servo can
+ * turn through, so the defaults are narrower (see MINUS90_uS in move_leg.h).
  */
 #define SERVO_MIN_WIDTH_uS 500
 #define SERVO_MAX_WIDTH_uS 2500

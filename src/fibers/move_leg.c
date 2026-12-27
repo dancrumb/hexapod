@@ -38,7 +38,7 @@ Legs legs;
 /**
  * How long each speed takes to sweep the full 180°, in µs.
  *
- * SPEED_FULL doesn't step: the servo itself moves at about 600°/s.
+ * SPEED_FULL doesn't step: the servo itself moves at about 375°/s (an MG995 at 6 V).
  */
 static const uint32_t SWEEP_TIMES_uS[] = {
     [SPEED_SLOW] = 8000000,
