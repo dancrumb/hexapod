@@ -71,11 +71,12 @@ add_host_test(test_servo_pulses test_servo_pulses.c servo_pulses.c stubs/shift_r
 
 add_host_test(test_dump test_dump.c fibers/dump.c fibers/move_leg.c fiber_queue.c utils/double-link-list.c utils/stack.c
     state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c
-    calibration.c servo_config.c errors.c eeprom.c stubs/i2c_host.c)
+    calibration.c servo_config.c errors.c eeprom.c stubs/i2c_host.c stubs/reset_chip_host.c)
 
 add_host_test(test_calibration test_calibration.c calibration.c servo_config.c errors.c eeprom.c stubs/i2c_host.c fibers/move_leg.c
     fiber_queue.c utils/double-link-list.c utils/stack.c fibers/dump.c
-    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c)
+    state_machine/uart_state_machine.c state_machine/uart_states.c servo_pulses.c stubs/shift_register_host.c
+    stubs/reset_chip_host.c)
 
 add_host_test(test_clamp test_clamp.c utils/clamp.c)
 
