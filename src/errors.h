@@ -23,6 +23,12 @@
 #define ERROR_LOW_CELL_MASK (3u << ERROR_LOW_CELL_SHIFT)
 
 /**
+ * The calibrations saved in the EEPROM are damaged, so the defaults are in
+ * use. Saving calibrations clears it.
+ */
+#define ERROR_CALIBRATION 0x00000008u
+
+/**
  * Sets up the error LED's pin, off. Call it before setting an error.
  */
 void errorsInit(void);

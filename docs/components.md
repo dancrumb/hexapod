@@ -80,7 +80,7 @@ The footprints are specific to these parts.
 |---|---|---|---|
 | U1, U4, U5 | 74HCT595 | **HCT, not HC**, DIP-16 | They run at 5 V but take 3.3 V signals from the Pico, which is too low for HC inputs to read reliably. |
 | U2 | LM2576T-ADJ | Adjustable version, TO-220-5 | R12 and R13 set the voltage. |
-| U3 | 24LC02B | **Not 24LC00**, DIP-8 | The firmware needs 110 bytes and 8-byte pages. The 24LC00 only holds 16 bytes, and the schematic's datasheet link goes to it by mistake. |
+| U3 | 24LC02B | **Not 24LC00**, DIP-8 | The firmware needs 112 bytes and 8-byte pages. The 24LC00 only holds 16 bytes, and the schematic's datasheet link goes to it by mistake. |
 | U6–U8 | MCP101-315D | **All of the part number matters**, TO-92 | MCP**101**: active-high output (the MCP100 is active-low). **315**: trips at 3.0 to 3.15 V. **D**: the board's pin order (H has two pins swapped). |
 | A1 | Pico 2 W | Not the original Pico | The firmware is built for the Pico 2 W. |
 
