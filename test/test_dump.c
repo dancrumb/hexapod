@@ -33,9 +33,10 @@ void sendMessage(MessageQueue *const messageQueue, const char *const message)
     strcat(output, "\n");
 }
 
-/* Puts block in the EEPROM where servo_config.h saves it. */
-static void put_block(const ServoConfigBlock *block)
+/* Puts block in the EEPROM where servo_config.h saves it, with the right checksum. */
+static void put_block(ServoConfigBlock *block)
 {
+    block->checksum = servoConfigChecksum(block->servos);
     memcpy(host_eeprom.memory, block, sizeof *block);
 }
 
@@ -172,6 +173,22 @@ static void test_dump_shows_the_stored_calibrations(void **state)
     assert_non_null(stored);
     assert_non_null(strstr(stored, "\n  0  hip        510    1490     2470\n"));
     assert_non_null(strstr(stored, "\n  5  ankle      620    1550     2380\n"));
+    assert_null(strstr(stored, "Damaged"));
+}
+
+/* Damaged calibrations are still shown, with a warning. */
+static void test_dump_reports_damaged_calibrations(void **state)
+{
+    (void)state;
+    ServoConfigBlock block = get_block();
+    block.servos[0][HIP].center_uS = 1234;
+    memcpy(host_eeprom.memory, &block, sizeof block); // keeps the old checksum
+    run_dump();
+
+    const char *stored = strstr(output, "Calibrations saved in EEPROM");
+    assert_non_null(stored);
+    assert_non_null(strstr(stored, "\nDamaged, so not in use\nLeg  Joint"));
+    assert_non_null(strstr(stored, "    1234  "));
 }
 
 /* Without the header, nothing has been saved, so there's no table. */
@@ -227,6 +244,7 @@ int main(void)
         cmocka_unit_test_setup(test_dump_lists_every_joint, set_up),
         cmocka_unit_test_setup(test_dump_shows_the_joints_values, set_up),
         cmocka_unit_test_setup(test_dump_shows_the_stored_calibrations, set_up),
+        cmocka_unit_test_setup(test_dump_reports_damaged_calibrations, set_up),
         cmocka_unit_test_setup(test_dump_reports_no_saved_calibrations, set_up),
         cmocka_unit_test_setup(test_dump_reports_a_missing_eeprom, set_up),
         cmocka_unit_test_setup(test_d_queues_one_dump_fiber, set_up),

@@ -83,6 +83,10 @@ static void dumpStoredCalibrations(MessageQueue *const messages)
     }
     else
     {
+        if (!servoConfigValid(&block))
+        {
+            sendMessage(messages, "Damaged, so not in use");
+        }
         sendMessage(messages, "Leg  Joint  -90 deg  Centre  +90 deg");
         for (size_t leg = 0; leg < LEG_COUNT; leg++)
         {
