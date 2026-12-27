@@ -6,18 +6,22 @@
 #include <cmocka.h>
 
 #include "pico/stdlib.h"
+#include "hardware/adc.h"
 #include "hardware/i2c.h"
 #include "eeprom.h"
+#include "errors.h"
 #include "servo_config.h"
 #include "fiber_queue.h"
+#include "fibers/battery.h"
 #include "fibers/console.h"
 #include "fibers/dump.h"
 #include "fibers/move_leg.h"
 #include "state_machine/uart_states.h"
 
 /*
- * Pressing D in the READY state queues a fiber that prints every servo's
- * state and calibration, and the calibrations saved in the EEPROM. This
+ * Pressing D in the READY state queues a fiber that prints the battery's
+ * voltages, every servo's state and calibration, and the calibrations saved
+ * in the EEPROM. This
  * file stands in for the console: it collects each message, with a newline
  * after it, in `output`. The EEPROM is the fake one in stubs/i2c_host.c.
  * Each test starts with the default calibrations saved in it.
@@ -137,9 +141,42 @@ static void test_dump_lists_every_joint(void **state)
             assert_line_between(line, stored, end);
         }
     }
-    // Three tables of 18, each with a title, headings and a blank line above,
-    // and a blank line at the end
-    assert_uint_equal(3 * (18 + 3) + 1, count_lines(output));
+    // The battery's title and message with a blank line above, then three
+    // tables of 18, each with a title, headings and a blank line above, and a
+    // blank line at the end
+    assert_uint_equal(3 + 3 * (18 + 3) + 1, count_lines(output));
+}
+
+/* Each cell's own voltage is shown next to its balance tap's voltage from ground. */
+static void test_dump_shows_the_battery_voltages(void **state)
+{
+    (void)state;
+    errorsInit();
+    host_adc = (HostAdc){0};
+    Fiber *battery = createBatteryFiber();
+
+    run_dump();
+    assert_non_null(strstr(output, "\nBattery (mV)\nNot measured yet\n"));
+
+    // Raw readings for S0, S1 and S2, near 11.7 V, 7.9 V and 4.0 V
+    host_adc.readings[0] = 3377;
+    host_adc.readings[1] = 3461;
+    host_adc.readings[2] = 3505;
+    for (int i = 0; i < BATTERY_SAMPLE_COUNT; i++)
+    {
+        host_time_us += BATTERY_SAMPLE_INTERVAL_uS;
+        battery->handler(battery);
+    }
+    output[0] = '\0';
+    run_dump();
+    assert_non_null(strstr(output, "\nBattery (mV)\n"
+                                   "Cell  Voltage  From ground\n"
+                                   "   1     4000         4000\n"
+                                   "   2     3900         7900\n"
+                                   "   3     3799        11699\n"));
+
+    free(battery->state);
+    free(battery);
 }
 
 /* Each value comes from the joint it's printed next to, in the right column. */
@@ -243,6 +280,7 @@ int main(void)
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup(test_dump_lists_every_joint, set_up),
         cmocka_unit_test_setup(test_dump_shows_the_joints_values, set_up),
+        cmocka_unit_test_setup(test_dump_shows_the_battery_voltages, set_up),
         cmocka_unit_test_setup(test_dump_shows_the_stored_calibrations, set_up),
         cmocka_unit_test_setup(test_dump_reports_damaged_calibrations, set_up),
         cmocka_unit_test_setup(test_dump_reports_no_saved_calibrations, set_up),

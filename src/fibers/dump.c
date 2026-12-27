@@ -5,6 +5,7 @@
 
 #include "pico/stdlib.h"
 #include "servo_config.h"
+#include "fibers/battery.h"
 #include "fibers/move_leg.h"
 
 #define LEG_COUNT (sizeof(legs) / sizeof(legs[0]))
@@ -23,7 +24,32 @@ static const char *const SPEED_NAMES[JOINT_SPEED_COUNT] = {
     [SPEED_FULL] = "full",
 };
 
-static void dumpStates(MessageQueue const messages)
+static void dumpBattery(MessageQueue *const messages)
+{
+    char line[LINE_SIZE];
+    int32_t taps[BATTERY_CELL_COUNT];
+
+    sendMessage(messages, "");
+    sendMessage(messages, "Battery (mV)");
+    if (!batteryTapVoltages(taps))
+    {
+        sendMessage(messages, "Not measured yet");
+        return;
+    }
+
+    // The balance lead's voltages from ground are what the ADC measures, so
+    // show them too, to compare with a multimeter
+    sendMessage(messages, "Cell  Voltage  From ground");
+    int32_t below = 0;
+    for (int i = 0; i < BATTERY_CELL_COUNT; i++)
+    {
+        snprintf(line, sizeof(line), "%4d  %7d  %11d", i + 1, (int)(taps[i] - below), (int)taps[i]);
+        sendMessage(messages, line);
+        below = taps[i];
+    }
+}
+
+static void dumpStates(MessageQueue *const messages)
 {
     char line[LINE_SIZE];
 
@@ -117,7 +143,8 @@ Fiber *dumpFiberHandler(Fiber *const fiber)
         return NULL;
     }
 
-    MessageQueue const messages = fiber->state;
+    MessageQueue *const messages = fiber->state;
+    dumpBattery(messages);
     dumpStates(messages);
     dumpCalibrations(messages);
     dumpStoredCalibrations(messages);

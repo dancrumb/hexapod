@@ -1,7 +1,12 @@
 #ifndef BATTERY_H
 #define BATTERY_H
 
+#include <stdbool.h>
+#include <stdint.h>
+
 #include "fiber_queue.h"
+
+#define BATTERY_CELL_COUNT 3
 
 /**
  * A cell is low when it falls below this, in mV. It's above the voltage where
@@ -33,5 +38,14 @@
  * errorsInit() must be called before the fiber runs.
  */
 Fiber *createBatteryFiber(void);
+
+/**
+ * The voltage at the top of each cell in the last check, measured from
+ * ground, in mV. The first is cell 1's own voltage and the last is the whole
+ * battery's.
+ *
+ * Returns false, and changes nothing, until the first check is done.
+ */
+bool batteryTapVoltages(int32_t taps[BATTERY_CELL_COUNT]);
 
 #endif
