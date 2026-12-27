@@ -36,6 +36,11 @@ uint16_t mapAngleToPulseWidth(const ServoCalibration *const calibration, double 
 Legs legs;
 
 /**
+ * When each leg's servos are due to start
+ */
+static absolute_time_t startTimes[6];
+
+/**
  * How long each speed takes to sweep the full 180°, in µs.
  *
  * SPEED_FULL doesn't step: the servo itself moves at about 375°/s (an MG995 at 6 V).
@@ -122,6 +127,21 @@ Fiber *moveLeg(Fiber *const fiber)
     JointState *leg = fiber->state;
     const absolute_time_t now = get_absolute_time();
 
+    // An output has no width until it's attached
+    if (servoGetWidth(leg[HIP].pin) == 0)
+    {
+        const uint8_t legNumber = leg[HIP].pin / JOINT_COUNT;
+        if (absolute_time_diff_us(startTimes[legNumber], now) < 0)
+        {
+            return fiber;
+        }
+        for (int joint = 0; joint < JOINT_COUNT; joint++)
+        {
+            servoAttach(leg[joint].pin, leg[joint].current);
+            leg[joint].lastStep = now;
+        }
+    }
+
     for (int joint = 0; joint < JOINT_COUNT; joint++)
     {
         stepJoint(&leg[joint], now);
@@ -152,8 +172,8 @@ Fiber *getLegFiber(const uint8_t legNumber, const ServoCalibration calibrations[
             .speed = SPEED_NORMAL,
             .lastStep = now,
         };
-        servoAttach(pin, leg[joint].current);
     }
+    startTimes[legNumber] = delayed_by_us(now, (uint64_t)legNumber * LEG_START_INTERVAL_uS);
 
     return createFiber(moveLeg, leg);
 }

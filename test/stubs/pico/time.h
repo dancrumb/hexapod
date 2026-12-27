@@ -27,6 +27,11 @@ static inline uint64_t to_us_since_boot(absolute_time_t t)
     return t;
 }
 
+static inline absolute_time_t delayed_by_us(const absolute_time_t t, uint64_t us)
+{
+    return t + us;
+}
+
 // Microseconds from `from` to `to`; negative if `to` is earlier.
 static inline int64_t absolute_time_diff_us(absolute_time_t from, absolute_time_t to)
 {
