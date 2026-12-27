@@ -25,3 +25,24 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build-host --output-on-failure
+
+  firmware:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - name: Install build tools
+        run: >-
+          dnf install -y --setopt=install_weak_deps=False cmake gcc gcc-c++ make git python3
+          arm-none-eabi-gcc-cs arm-none-eabi-gcc-cs-c++ arm-none-eabi-newlib
+
+      - uses: actions/checkout@v5
+
+      # The same version as sdkVersion in CMakeLists.txt
+      - name: Get the Pico SDK
+        run: git clone --depth 1 --branch 2.3.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+
+      - name: Configure
+        run: PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" cmake -S . -B build -DHEXAPOD_HOST_TESTS=OFF
+
+      - name: Build
+        run: cmake --build build --parallel
