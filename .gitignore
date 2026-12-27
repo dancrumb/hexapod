@@ -7,3 +7,6 @@ schematic/.history
 schematic/~*
 
 .claude/worktrees
+datasheets/
+.env
+schematic/3d/
