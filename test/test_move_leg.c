@@ -426,11 +426,9 @@ static void test_get_leg_fiber_uses_the_calibrations(void **state)
         assert_memory_equal(&calibrations[j], &leg[j].calibration, sizeof(ServoCalibration));
         assert_uint_equal(calibrations[j].center_uS, leg[j].current);
         assert_uint_equal(calibrations[j].center_uS, leg[j].target);
-        assert_uint_equal(calibrations[j].center_uS, servoGetWidth(leg[j].pin));
     }
 
     free(fiber);
-    servoPulsesStop();
 }
 
 static void test_get_leg_fiber_rejects_bad_leg_numbers(void **state)
@@ -464,15 +462,78 @@ static int tear_down_leg(void **state)
     return 0;
 }
 
-/* getLegFiber() attaches each joint's output at the centre position. */
-static void test_get_leg_fiber_attaches_servos(void **state)
+/* Leg 0's servos start at the centre position, the first time its fiber runs. */
+static void test_first_leg_starts_straight_away(void **state)
 {
     (void)state;
+    assert_uint_equal(0, servoGetWidth(0));
+    leg_fiber->handler(leg_fiber);
     // Leg 0's hip, knee and ankle are on Q0, Q1 and Q2
     for (int pin = 0; pin < 3; pin++)
     {
         assert_uint_equal(CENTER_POINT_uS, servoGetWidth(pin));
     }
+}
+
+/* Each leg's servos get no pulses until its turn, one interval after the leg before. */
+static void test_legs_start_one_at_a_time(void **state)
+{
+    (void)state;
+    Fiber *fibers[6];
+    for (int leg = 0; leg < 6; leg++)
+    {
+        fibers[leg] = getLegFiber(leg, DEFAULT_LEG);
+    }
+
+    for (int started = 0; started < 6; started++)
+    {
+        const absolute_time_t start = T0 + (absolute_time_t)started * LEG_START_INTERVAL_uS;
+        for (int due = 0; due <= 1; due++)
+        {
+            // Just before this leg's turn, then at it
+            if (started == 0 && !due)
+            {
+                continue;
+            }
+            host_time_us = due ? start : start - 1;
+            for (int leg = 0; leg < 6; leg++)
+            {
+                assert_ptr_equal(fibers[leg], fibers[leg]->handler(fibers[leg]));
+            }
+            for (int pin = 0; pin < 6 * JOINT_COUNT; pin++)
+            {
+                const bool on = pin / JOINT_COUNT < started + due;
+                assert_uint_equal(on ? CENTER_POINT_uS : 0, servoGetWidth(pin));
+            }
+        }
+    }
+
+    for (int leg = 0; leg < 6; leg++)
+    {
+        free(fibers[leg]);
+    }
+}
+
+/* A target set before a leg starts is only stepped towards once it has. */
+static void test_target_set_before_start_waits(void **state)
+{
+    (void)state;
+    Fiber *fiber = getLegFiber(1, DEFAULT_LEG);
+    JointState *leg = fiber->state;
+    leg[HIP].target = PLUS90_uS;
+
+    host_time_us = T0 + LEG_START_INTERVAL_uS - 1;
+    fiber->handler(fiber);
+    assert_uint_equal(CENTER_POINT_uS, leg[HIP].current);
+
+    host_time_us = T0 + LEG_START_INTERVAL_uS;
+    fiber->handler(fiber);
+    assert_uint_equal(CENTER_POINT_uS, servoGetWidth(leg[HIP].pin));
+
+    host_time_us += PERIOD_NORMAL;
+    fiber->handler(fiber);
+    assert_uint_equal(CENTER_POINT_uS + 1, servoGetWidth(leg[HIP].pin));
+    free(fiber);
 }
 
 /* The leg fiber's handler, moveLeg, sets each servo's width to its joint's position. */
@@ -495,6 +556,7 @@ static void test_move_leg_passes_on_stepped_position(void **state)
 {
     (void)state;
     JointState *leg = leg_fiber->state;
+    leg_fiber->handler(leg_fiber); // starts the servos
     leg[HIP].target = MINUS90_uS;
     host_time_us = T0 + PERIOD_NORMAL;
     leg_fiber->handler(leg_fiber);
@@ -533,7 +595,9 @@ int main(void)
         cmocka_unit_test(test_get_leg_fiber_gives_each_leg_its_own_state),
         cmocka_unit_test(test_get_leg_fiber_uses_the_calibrations),
         cmocka_unit_test(test_get_leg_fiber_rejects_bad_leg_numbers),
-        leg_test(test_get_leg_fiber_attaches_servos),
+        leg_test(test_first_leg_starts_straight_away),
+        leg_test(test_legs_start_one_at_a_time),
+        leg_test(test_target_set_before_start_waits),
         leg_test(test_move_leg_sets_servo_widths),
         leg_test(test_move_leg_passes_on_stepped_position),
     };

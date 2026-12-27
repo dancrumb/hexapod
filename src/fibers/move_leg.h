@@ -119,17 +119,29 @@ uint16_t mapAngleToPulseWidth(const ServoCalibration *const calibration, double 
 void stepJoint(JointState *const joint, absolute_time_t now);
 
 /**
- * Fiber handler for a leg: steps each joint towards its target, then sets
- * the joint's servo pulse width to its new position. The pulses themselves
- * come from servo_pulses.c.
+ * The time between one leg's servos starting and the next leg's. A servo
+ * draws the most current as it starts to move, and a leg takes less than this
+ * to reach its centre, so only one leg's servos draw that current at a time.
+ */
+#define LEG_START_INTERVAL_uS 500000
+
+/**
+ * Fiber handler for a leg. Once the leg is due to start, attaches its joints'
+ * outputs to the servo pulses. From then on, steps each joint towards its
+ * target, then sets the joint's servo pulse width to its new position. The
+ * pulses themselves come from servo_pulses.c.
  */
 Fiber *moveLeg(Fiber *const fiber);
 
 /**
  * Sets up leg legNumber (0 to 5) with the given calibrations, one per joint
  * in JointId order, and every joint at its calibrated centre at
- * SPEED_NORMAL. Attaches each joint's output to the servo pulses at that
- * centre, and returns a fiber that moves the leg.
+ * SPEED_NORMAL. Returns a fiber that moves the leg.
+ *
+ * The servos get no pulses until the fiber starts them, legNumber *
+ * LEG_START_INTERVAL_uS from now, so that the legs start one at a time. The
+ * leg's state is ready straight away, so it can be calibrated, saved or
+ * dumped before then.
  *
  * Each leg's servos are on the next JOINT_COUNT shift register outputs, in
  * JointId order: leg n's hip is on Q(3n), its knee on Q(3n+1) and its ankle
